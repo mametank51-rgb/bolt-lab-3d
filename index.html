@@ -1,0 +1,926 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>BOLT LAB 3D ｜ ボルト緩み研究所 オフライン版</title><meta name="theme-color" content="#0a1018">
+<style>
+:root{color-scheme:dark;--bg:#090f16;--panel:#111a25;--line:#293544;--border:1px solid var(--line);--muted:#9eafc3;--sub:#ccd6e4;--hi:#43e4ce;--warm:#ffa062;--blue:#83bbff;--num:Inter,Arial,sans-serif;--mono:Consolas,"Liberation Mono",monospace;--gap:18px;--pad:23px}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f0f5fa;font:16px/1.55 Arial,"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,"Noto Sans CJK JP",sans-serif;-webkit-font-smoothing:antialiased;overscroll-behavior-x:none}button,input,select{font:inherit;color:inherit}button,select,summary,input[type=range]{cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}button{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:transparent;color:var(--sub);font-size:.89rem;font-weight:550;line-height:1.3;padding:8px;border:none;border-radius:7px;white-space:nowrap;transition:background .15s,color .15s}button:hover{color:white;background:#283747}button:disabled{pointer-events:none;opacity:.42}button:active{transform:translateY(1px)}:focus-visible{outline:2px solid var(--hi);outline-offset:3px}a{color:var(--hi);overflow-wrap:anywhere;text-underline-offset:3px}svg.i{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;vertical-align:middle}[hidden]{display:none!important}h1,h2,h3,p,dl,dd,figure{margin:0}h1,h2,h3{font-weight:650;line-height:1.45}h1{font-size:1.45rem}h2{font-size:1.08rem;letter-spacing:.025em}h3{font-size:1rem}small,.tiny{font-size:.81rem;color:var(--muted)}b,strong,.val,.nums{font-variant-numeric:tabular-nums}em{color:var(--hi);font-style:normal}
+.flex,.row,.act,.head,.btns,.line,.kv{display:flex;align-items:center;gap:10px}.row,.head,.kv{justify-content:space-between}.flex,.btns{flex-wrap:wrap}.btns{gap:8px}.col{display:grid;align-content:start;gap:var(--gap)}.muted{color:var(--muted)}.tint{color:var(--hi)}.warm{color:var(--warm)}.outline,.sq,select,.field{border:1px solid #334255;background:#192432;border-radius:8px;color:#dce6f1}.outline,.sq{height:39px;padding:0 14px}.sq{width:39px;padding:0;flex:none}.plain{color:var(--muted);font-size:.85rem;gap:6px}.plain .i{width:16px}.mainbtn{background:var(--hi);color:#041e1d;font-weight:700;min-height:43px;padding:0 20px}.mainbtn:hover{background:#74f3df;color:#092924}.card{border:var(--border);background:var(--panel);border-radius:15px;min-width:0}.block{padding:var(--pad)}.head .line>.i,.titleicon{color:var(--hi)}.tag,.chip{border-radius:5px;display:inline-flex;align-items:center;gap:7px;font-size:.78rem;line-height:1.5;letter-spacing:.03em;font-weight:550;padding:3px 8px;white-space:nowrap;background:#1b2938;color:#b6c8db}.chip{background:#123531;color:#59e3cd;border:1px solid #20524b}.dot{width:7px;height:7px;display:inline-block;flex:none;background:currentColor;border-radius:50%}
+.wrap,main,footer{width:min(1550px,94%);margin:0 auto}.mast{border-bottom:var(--border);background:#0e151e}.wrap{display:flex;align-items:center;gap:24px;height:74px;justify-content:space-between}.brand{padding:0;gap:11px;color:white;text-align:left}.brand:hover{background:transparent}.brand>svg{width:42px;height:46px}.brand b{display:block;letter-spacing:-.7px;font-family:Arial,sans-serif;font-weight:900;font-size:1.42rem;line-height:1.08}.brand b i{color:var(--hi);font-style:normal;font-weight:800}.brand small{display:block;font-size:.76rem;font-weight:500;letter-spacing:.19em;color:#a7b7cb;margin-top:4px}.tabs{display:flex;align-self:stretch;gap:clamp(6px,1.8vw,32px)}.tabs button{height:100%;border-radius:0;position:relative;font-size:.95rem;color:#a4b3c6;padding:0 10px;gap:9px}.tabs button:hover{background:#192330}.tabs button.on{color:var(--hi)}.tabs button.on:after{position:absolute;content:"";left:5px;right:5px;height:3px;bottom:-1px;background:var(--hi);border-radius:4px 4px 0 0}.act .outline,.act .sq{background:transparent}.act button:hover{background:#202b3c}.act .plain{font-size:.88rem}.act .i,.act .plain .i{width:18px}
+main{margin-top:22px}.lab{display:grid;grid-template-columns:minmax(0,1fr) clamp(330px,28.3vw,411px);gap:var(--gap);align-items:stretch}.scope{display:grid;gap:var(--gap);min-width:0;grid-template-rows:minmax(clamp(417px,53vh,635px),1.9fr) minmax(242px,1fr)}.scene{position:relative;overflow:hidden;isolation:isolate;min-height:0;background-color:#101a25;background-image:radial-gradient(ellipse at 51% 48%,#2b4055a6,transparent 71%),radial-gradient(#7390b236 .8px,transparent 1px);background-size:auto,20px 20px}
+#view{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}#view:active{cursor:grabbing}.viewtop{position:absolute;top:18px;left:21px;right:18px;display:flex;align-items:center;justify-content:space-between;gap:5px;pointer-events:none}.viewtop>*{pointer-events:auto}.spec{display:flex;align-items:center;gap:9px;font-size:.93rem;font-weight:650}.spec>.i{color:var(--hi)}.spec .tag{border:1px solid #344457;color:#c7d3df;font:500 .8rem/1.45 var(--mono);background:#1a2735}.seg{background:#0c131d;display:flex;align-items:stretch;padding:4px;gap:2px;border:1px solid #293748;border-radius:9px}.seg button{flex:1;padding:7px 13px;color:var(--muted);gap:6px;font-size:.87rem;border-radius:6px}.seg .i{width:16px;height:16px}.seg button:hover{color:#fff}.seg button.on{background:#20393e;color:var(--hi);box-shadow:inset 0 0 0 1px #2c5759}.viewtop .seg{background:#0e1722d9}.viewtop .seg button.on{background:#293948;color:white;box-shadow:inset 0 0 0 1px #47586b}
+.tools{position:absolute;right:16px;bottom:16px;display:flex;gap:7px}.toolset{display:flex;align-items:center;padding:2px 3px;border-radius:8px;background:#0d151fe8;border:1px solid #314051}.toolset button{width:34px;height:32px;padding:0;border-radius:5px}.toolset .on{color:var(--hi)}.toolset .i{height:17px;width:17px}.vsep{width:1px;height:16px;background:var(--line);margin:0 2px}.vinfo{position:absolute;left:90px;bottom:22px;display:flex;gap:8px;align-items:center;color:#98abbe;font-size:.8rem;pointer-events:none}.scene.big{position:fixed;inset:0;z-index:20;border:0;border-radius:0;background-color:#0f1924}.scene.big .viewtop{top:max(env(safe-area-inset-top),20px)}.scene.big .tools{bottom:max(env(safe-area-inset-bottom),18px)}body.enlarged{overflow:hidden}.miniPlay{display:none!important}.scene.big .miniPlay{display:inline-flex!important;color:var(--hi)}
+.trace{position:relative;padding:18px 0 14px;display:flex;flex-direction:column}.stats{display:grid;grid-template-columns:1.03fr 1fr 1fr 1.07fr}.stat{padding:0 clamp(15px,2vw,36px);position:relative;min-width:0}.stat+.stat:before{content:"";height:82%;position:absolute;width:1px;top:9%;left:0;background:var(--line)}.stat span{font-size:.86rem;color:#a6b6c9;display:flex;align-items:center;gap:7px;white-space:nowrap}.stat b{font:600 clamp(1.45rem,2.18vw,2.15rem)/1.18 var(--num);display:inline-block;letter-spacing:-.02em;margin-top:5px;font-variant-numeric:tabular-nums}.stat small{color:#b1becd;padding-left:5px;font-size:.88rem;white-space:nowrap}.stat:first-child b,.stat:first-child .i{color:var(--hi)}.stat .i{height:16px;width:16px}.plot{position:relative;flex:1;min-height:105px;margin:10px 16px 0}.plot canvas{display:block;position:absolute;width:100%;height:100%;top:0;left:0;cursor:crosshair;touch-action:pan-y}.plothead{margin:17px 23px 0;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.81rem;color:#a4b4c6}.plothead span{display:flex;align-items:center;gap:7px}.sw{width:18px;display:inline-block;border-top:2px solid var(--hi)}.dash{border-top:2px dashed #8c9db1}.plothead .tiny{font-size:.78rem}.plothead button{padding:3px 5px}.plothead .i{width:15px;height:15px}
+</style>
+<style>
+.setup{display:flex;flex-direction:column;padding:21px var(--pad) 22px;gap:18px}.setup .head{height:28px}.setup .head .plain{margin-right:-6px}.modes button{min-height:34px;padding:7px 2px}.fieldgroup{display:grid;gap:18px}.selectrow{display:grid;grid-template-columns:1fr 1fr;gap:13px}.sel,.rang{display:grid;gap:8px;min-width:0}.sel,.lbl,.rang{color:#c8d4e2;font-size:.9rem;line-height:1.4}.sel span{display:block}select{appearance:none;width:100%;padding:9px 32px 9px 12px;background:#192431 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='15' height='15' viewBox='0 0 20 20'%3E%3Cpath d='m5 8 5 5 5-5' fill='none' stroke='%23b3bfd1' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E") right 11px center no-repeat;font-weight:550;font-size:.93rem;line-height:1.38;min-height:40px}select:hover,.outline:hover,.sq:hover{border-color:#587389}.rang{gap:7px}.val{display:flex;align-items:center;gap:4px;color:#ebf5ff;font-weight:550;white-space:nowrap}.val input{width:74px;text-align:right;background:transparent;border:1px solid transparent;padding:1px 3px;color:#f2f7fc;font:600 1.06rem/1.3 var(--num);font-variant-numeric:tabular-nums;appearance:textfield;border-radius:4px}.val input:hover,.val input:focus{background:#0e161e;border:1px solid #384655}.val input::-webkit-inner-spin-button,.val input::-webkit-outer-spin-button{-webkit-appearance:none}.val small{font-size:.85rem;font-weight:500;color:#afbdce}.rang .limits{display:flex;justify-content:space-between;font: .78rem/1 var(--num);color:#92a2b6}.rang input[type=range]{padding:0;width:100%;appearance:none;height:18px;margin:0;background:linear-gradient(to right,var(--hi) var(--v),#354252 var(--v)) center/100% 4px no-repeat;cursor:pointer;touch-action:pan-y}.rang input[type=range]::-webkit-slider-thumb{appearance:none;width:14px;height:14px;background:var(--hi);border-radius:50%;box-shadow:0 0 0 3px #39ccbd21}.rang input[type=range]:hover::-webkit-slider-thumb{box-shadow:0 0 0 6px #39ccbd25}.rang input[type=range]::-moz-range-thumb{background:var(--hi);border-radius:50%;width:14px;height:14px;border:0}.break{border-top:var(--border);padding-top:17px}.advlink{width:100%;padding:7px 0;justify-content:space-between;color:#afbed0;font-size:.88rem}.advlink .i{height:17px}.advlink:hover{background:transparent;color:var(--hi)}
+#inputs{gap:18px;display:flex;flex-flow:column;flex:1;justify-content:space-around}.runrow{display:flex;gap:9px;margin-top:auto}.runrow .mainbtn{flex:1;padding:0 8px;font-size:1rem;min-height:48px}.runrow select{width:82px;font:600 .94rem var(--num);padding-left:10px}.runrow .sq{width:46px;height:48px}.runrow .sq .i{width:20px;height:20px}.status{display:flex;align-items:center;gap:7px;font-size:.84rem;color:var(--hi);font-weight:550}.status .dot{box-shadow:0 0 8px #15dac666}.caption{font-size:.92rem;color:#b1bfd0}.asideInfo{display:flex;gap:16px;align-items:center;justify-content:space-between;margin-top:var(--gap);padding:15px var(--pad)}.asideInfo p{max-width:80ch}.asideInfo .line{gap:13px}.asideInfo .btns{flex-wrap:nowrap}footer{color:var(--muted);font-size:.81rem;padding:20px 0 25px;display:flex;gap:12px;justify-content:space-between;align-items:center}footer button{flex:none}.danger{color:#ffb986}.warntext{display:flex;gap:10px;align-items:flex-start;border:1px solid #714938;background:#40261959;color:#ffc09d;font-size:.88rem;padding:10px 14px;border-radius:8px}.warntext .i{margin-top:2px}.warning{margin-top:var(--gap)}
+dialog{background:#131d29;color:inherit;border:1px solid #34455a;border-radius:16px;width:min(585px,94vw);max-height:88dvh;padding:0;box-shadow:0 28px 100px #000a;overscroll-behavior:contain}dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:#030911b8;backdrop-filter:blur(4px)}.dialogbody{overflow:auto;padding:22px 24px;display:grid;gap:19px}.dhead{padding:14px 24px;border-bottom:var(--border)}.dhead button{margin-right:-8px}.df{display:flex;gap:8px;padding:14px 24px;justify-content:flex-end;border-top:var(--border)}body:has(dialog[open]){overflow:hidden}#toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%);z-index:50;padding:12px 18px;display:flex;align-items:center;gap:10px;color:#c7fff3;background:#143a3b;border:1px solid #34776f;max-width:90vw;min-width:max-content;border-radius:10px;box-shadow:0 12px 48px #0004;font-size:.94rem;pointer-events:none}.field{padding:10px 12px;width:100%;font-size:1rem;min-width:0}.listrow{padding:15px;display:grid;gap:10px;border:var(--border);border-radius:10px;background:#0e1620;overflow-wrap:anywhere}.listrow .row h3{min-width:0}.listrow .btns{justify-content:flex-end}.grid2{display:grid;gap:var(--gap);grid-template-columns:1fr 1fr;min-width:0}.item{padding:20px;display:grid;align-content:start;gap:10px}.item p,.copy p,.copy li{color:#b9c9da;font-size:.97rem;line-height:1.85}.copy{display:grid;gap:14px}.copy strong{color:#eff4fb}.copy ul{margin:0;padding-left:1.3em}.copy h3{margin-top:5px}.code{padding:12px 14px;background:#0d151f;color:var(--hi);border-radius:9px;font-family:var(--mono);font-size:.95rem;overflow-wrap:anywhere}.tip{font-size:.89rem;color:#afbed1;line-height:1.7}.sectionhead{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}.sectionhead .line{gap:12px}.sectionhead p{margin-top:5px}.sectionhead .i{color:var(--hi)}.wideplot{min-height:300px;margin:0}.legend{display:flex;flex-wrap:wrap;gap:9px 20px}.legend span{display:inline-flex;align-items:center;gap:8px;font-size:.91rem}.tabstrip{display:flex;gap:5px;flex-wrap:wrap}.tabstrip button{border:var(--border);padding:9px 14px}.tabstrip .on,.choice.on{background:#193337;color:var(--hi);border-color:#2e6a65}.wide{grid-column:1/-1}.tablebox{overflow-x:auto}table{border-collapse:collapse;width:100%;text-align:left;font-size:.9rem;color:#c4d2e2;line-height:1.7}td,th{padding:11px 14px;border-bottom:var(--border);vertical-align:top}th{color:#a3b6ce;background:#192330;font-weight:500}td:first-child{color:white;font-weight:550;min-width:7em}tr:last-child td{border:0}.quest{grid-template-columns:1.4fr 1fr;align-items:start}.choice{padding:13px 15px;justify-content:flex-start;border:var(--border);background:#1a2533;white-space:normal;text-align:left;line-height:1.5}.choice b{font-family:var(--mono);color:var(--hi);padding-right:4px}.task{padding:16px 18px;border-left:3px solid var(--hi);background:#1b2c39;border-radius:0 10px 10px 0;line-height:1.75;color:#dce8f3}.reveal{padding:14px 16px;background:#122932;border-radius:8px;color:#d4f5ec}.decision{padding:15px;border-radius:10px;background:#152d33}.bar{height:5px;border-radius:5px;background:#314055;overflow:hidden}.bar i{display:block;background:var(--hi);height:100%}.meter{display:grid;gap:6px}.meter .row{font-size:.89rem}
+</style>
+<style>
+.flange{width:min(400px,100%);margin:10px auto;aspect-ratio:1;position:relative;border-radius:50%;background:repeating-radial-gradient(#fff1 0,transparent 1px,transparent 3px),conic-gradient(from 44deg,#45617e,#8297ab,#2e455f,#8ca2b4,#314c68,#8ca9c1,#45617e);box-shadow:inset 0 0 0 2px #a2b3c5,inset 0 0 0 7px #30435a,inset 0 0 0 9px #5e8296,0 9px 0 #263549,0 20px 36px #060b12}.flange .core{position:absolute;inset:28%;border-radius:50%;background:#0e1825;box-shadow:0 0 0 3px #9eb3c7,0 0 0 10px #23374caa,inset 0 10px 15px #050a0e;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center}.core strong{color:var(--hi);font-size:clamp(1rem,3vw,1.35rem)}.flange .flbolt{width:17%;height:17%;padding:0;position:absolute;transform:translate(-50%,-50%);border-radius:50%;background:#192533;box-shadow:0 0 0 2px #9aafbf,0 3px 6px #0b1323}.flbolt span{width:84%;height:84%;display:grid;place-items:center;clip-path:polygon(50% 0%,93% 25%,93% 75%,50% 100%,7% 75%,7% 25%);background:linear-gradient(100deg,#6b869f,#dae6f1,#778ea5);color:#142131;font-size:1.1rem;font-weight:750}.flbolt.hot span,.flbolt:hover span{background:#48e3ce}.flbolt.last{box-shadow:0 0 0 3px var(--warm),0 0 0 6px #ff9e462b}.flangeRow{display:grid;grid-template-columns:34px 1fr 96px;gap:12px;align-items:center;font-variant-numeric:tabular-nums}.flangeRow .bar{height:12px}.flangeRow span{text-align:right}.seq{display:flex;gap:5px;flex-wrap:wrap}.seq i{font:600 .95rem var(--mono);color:#adc3de;padding:5px 7px;background:#1d2a3b;border-radius:5px}.seq i:last-child{color:var(--warm)}
+@media(max-width:400px){.toolset button{width:30px}.toolset{padding-inline:1px}.tools{right:8px;gap:3px}.setup .modes button{font-size:.8rem}.flangeRow{grid-template-columns:24px 1fr 72px}.stat b{font-size:clamp(.88rem,4.4vw,1.23rem)}}
+@media(max-width:357px){.tools{gap:2px}.tools .toolset button{width:26px}.scene.big .tools{bottom:5px}.scene.big .tools .toolset button{width:25px}}
+@media(min-width:806px) and (max-height:810px){.setup{gap:12px;padding-top:16px;padding-bottom:16px}#inputs,.fieldgroup{gap:12px}.scope{grid-template-rows:minmax(375px,1.86fr) minmax(218px,1fr)}.trace{padding:14px 0 10px}.plothead{margin-top:10px}.rang{gap:4px}.break{padding-top:13px}.wrap{height:65px}main{margin-top:16px}}
+</style>
+<style>
+@media(min-width:1500px){:root{--gap:22px;--pad:27px}.setup,#inputs,.fieldgroup{gap:21px}.trace{padding:23px 0 18px}.stat{padding-left:34px}}
+@media(max-width:1220px){:root{--gap:15px;--pad:19px}.wrap,main,footer{width:96%}.tabs{gap:6px}.tabs button{padding:0 9px}.viewtop .seg button{padding:7px 10px}.setup,#inputs,.fieldgroup{gap:16px}.stat{padding:0 16px}.stat small{font-size:.82rem}.stat span{gap:5px}.asideInfo{align-items:flex-start;flex-wrap:wrap}.vinfo{font-size:.78rem}.spec{font-size:.89rem}}
+@media(max-width:1060px){.act{gap:4px}.act .outline{padding:0 10px}.wrap{gap:8px}.tabs button{font-size:.89rem;gap:6px}.tabs .i{height:17px;width:17px}.lab{grid-template-columns:minmax(0,1fr) 305px}.stat .i{display:none}.stat{padding:0 11px}.stat span,.stat small{font-size:.78rem}.viewtop .seg .i{display:none}.viewtop .seg button{padding:7px 11px}.viewtop{left:15px;right:15px;top:15px}.plot{margin:10px 9px 0}.plothead{margin:14px 14px 0}.vinfo{display:none}.scope{grid-template-rows:minmax(414px,1.7fr) minmax(228px,1fr)}.stat b{font-size:1.42rem}.spec .tag{display:none}.modes button{font-size:.83rem}.plothead .tiny{font-size:.75rem}}
+@media(max-width:920px){.act .outline span{display:none}.act{gap:6px}.brand>svg{width:36px}.brand b{font-size:1.2rem}.brand small{font-size:.72rem}.brand{gap:7px}.tabs{gap:2px}.wrap{height:67px}.spec{font-size:.86rem}.spec .i{display:none}.viewtop .seg button{font-size:.81rem;padding:7px 9px}.stat{padding:0 8px}.stat b{font-size:1.3rem}.stat small{font-size:.75rem;padding-left:3px}.plothead button .txt{display:none}.lab{grid-template-columns:minmax(0,1fr) 288px}.setup{padding:17px 15px}.setup,#inputs,.fieldgroup{gap:15px}.setup .line{gap:6px}.quest{grid-template-columns:1fr}.runrow{gap:6px}}
+@media(max-width:805px){:root{--gap:13px;--pad:17px}.wrap{height:auto;flex-wrap:wrap;gap:0}.wrap,main,footer{width:calc(100% - 28px)}.brand,.act{height:59px}.tabs{order:3;width:100%;justify-content:space-between;gap:0;height:46px}.tabs button{flex:1;padding:0 6px;font-size:.9rem;gap:7px}.tabs button.on:after{left:2px;right:2px}.act .outline span{display:inline}.act .outline,.act .sq{height:36px}.lab,.scope{display:contents}.scene{height:clamp(310px,43svh,480px)}main{display:grid;gap:var(--gap);margin-top:14px;grid-template-columns:minmax(0,1fr)}.trace{padding:15px 0 11px}.plot{height:134px;flex:none}.stat{padding:0 15px}.stat b{font-size:1.55rem}.stat span{font-size:.85rem}.stat small{font-size:.83rem}.stat .i{display:inline}.vinfo{display:flex}.viewtop .seg .i,.spec .i{display:inline-block}.spec .tag{display:inline}.viewtop .seg button{padding:7px 14px;font-size:.87rem}.setup{padding:17px}.scene.big{height:auto}.setup .head{height:auto}#inputs{display:grid;grid-template-columns:1fr 1fr;gap:20px 25px}.setup .break{border:0;padding:0}.setup .advlink{border-top:var(--border);padding:16px 0 0}.setup .fieldgroup{align-content:start}.setup .modes button{font-size:.92rem}.runrow{position:fixed;bottom:0;left:0;right:0;padding:10px 15px calc(env(safe-area-inset-bottom) + 10px);background:#101925f7;border-top:1px solid #364155;box-shadow:0 -5px 20px #03091255;z-index:10;gap:10px}.runrow .sq,.runrow .mainbtn{height:45px;min-height:45px}.asideInfo{margin:0}.asideInfo .line{align-items:flex-start}.asideInfo .btns{width:100%}.asideInfo .btns button{flex:1}.plothead button .txt{display:inline}.plothead{margin:14px 16px 0}body[data-page="lab"]{padding-bottom:calc(68px + env(safe-area-inset-bottom))}body[data-page="lab"] #toast{bottom:83px}.grid2{grid-template-columns:1fr}.quest{grid-template-columns:1fr}.sectionhead{margin:6px 0}.sectionhead h1{font-size:1.25rem}footer{flex-wrap:wrap;gap:4px}.item{padding:16px}.wideplot{height:260px;min-height:240px}.status{font-size:.82rem}}
+@media(max-width:575px){:root{--pad:14px;--gap:11px}.wrap,main,footer{width:calc(100% - 22px)}.brand b{font-size:1.14rem}.brand small{letter-spacing:.11em}.brand>svg{width:33px;height:38px}.act{gap:6px}.act .outline{padding:0 9px;font-size:.84rem;gap:6px}.act .plain{padding:5px;font-size:.8rem;gap:5px}.tabs button{font-size:.83rem;gap:5px;padding:0 2px}.tabs .i{width:16px}.tabs{height:43px}.spec{font-size:.82rem;gap:6px}.viewtop{left:12px;right:10px;top:10px}.viewtop .seg button{font-size:.79rem;padding:7px 10px}.viewtop .seg{gap:1px;padding:3px}.viewtop .seg .i,.spec .tag{display:none}.spec .i{width:16px}.scene{height:clamp(300px,41svh,385px)}.stat{padding:0 8px;text-align:center}.stat .i,.vinfo{display:none}.stat span{font-size:.76rem;justify-content:center}.stat b{font-size:clamp(1rem,4.65vw,1.4rem)}.stat small{font-size:.74rem;padding-left:3px}.stats{grid-template-columns:1.13fr 1fr .97fr 1.05fr}.plothead{margin:12px 10px 0;font-size:.76rem}.plothead .line{gap:8px}.plothead .sw{width:12px}.plothead .tiny{display:none}.trace{padding-top:12px}.plot{height:107px;min-height:98px;margin-top:6px}.tools{right:9px;bottom:10px;gap:5px}.toolset{padding:1px 2px}.toolset button{height:31px;width:31px}.toolset button .i{width:16px}#inputs{display:flex;gap:16px}.setup{padding:14px 16px;gap:13px}.setup .break{border-top:var(--border);padding-top:15px}.setup h2{font-size:1rem}.setup .modes button{font-size:.87rem}.rang{gap:6px}.rang input[type=range]{height:21px}.rang input[type=range]::-webkit-slider-thumb{height:17px;width:17px}.dialogbody,.dhead,.df{padding:14px 15px}.dialogbody{gap:15px}.tabstrip button{font-size:.82rem;padding:9px 10px}.asideInfo .btns{flex-wrap:wrap}.outline{padding:0 11px}.sectionhead .btns{margin-top:5px}.card{border-radius:12px}.plothead button{font-size:.78rem}.tablebox td,.tablebox th{padding:10px 8px}.wideplot{height:246px}.caption{font-size:.89rem}.stat span{letter-spacing:-.03em}.chip{font-size:.75rem}.tag{font-size:.76rem}.btns .outline{font-size:.85rem}#toast{font-size:.84rem;min-width:75vw;justify-content:center}}
+@media(max-width:405px){.act .outline span,.spec .i{display:none}.stat{padding:0 3px}.stat small{font-size:.71rem}.tabs button{font-size:.78rem;gap:4px}.tabs .i{width:15px}.setup .modes button{font-size:.83rem}.viewtop .seg button{padding:7px 8px}.act .outline{width:36px}.tabs{height:41px}.plothead button .txt{display:none}}
+@media(max-width:350px){.tabs .i,.act .plain .i{display:none}.viewtop .seg button{padding:7px 6px}.stat span{font-size:.7rem}.stat b{font-size:.92rem}.toolset button{width:29px}.runrow{gap:6px;padding-left:9px;padding-right:9px}.stat small{font-size:.68rem}.plothead{gap:4px}}
+</style>
+</head><body data-page="lab"><header class="mast"><div class="wrap">
+<button class="brand" data-a="lab" aria-label="BOLT LAB 3D">
+<svg viewBox="0 0 48 52" fill="none" aria-hidden="true"><path d="M24 1.6 45 13.8V38L24 50.4 3 38V13.8Z" fill="#40e2ca"/><path d="M24 7 40 16.5V35.4L24 45 8 35.4V16.5Z" fill="#0e1822"/><path d="M24 11.4 36.6 18.6V33L24 40.4 11.4 33V18.6Z" fill="#42e4cb"/><circle cx="24" cy="26" r="8.3" fill="#0e1822"/><path d="M18 24.8q2.3-6.2 8.5-4.7" stroke="#78ffe4" stroke-width="1.6" stroke-linecap="round"/></svg>
+<span><b>BOLT LAB <i>3D</i></b><small>ボルト緩み研究所</small></span></button><nav class="tabs" id="tabs"></nav><div class="act" id="actions"></div></div></header>
+<main><div id="lab" class="lab"><div class="scope">
+<div class="card scene" id="scene">
+<canvas id="view" tabindex="0" aria-label="3D"></canvas><div class="viewtop"><div id="spec" class="spec"></div><div class="seg" id="views"></div></div>
+<div class="vinfo" id="vinfo"></div><div class="tools" id="tools"></div></div>
+<div class="card trace" id="trace"><div class="stats" id="stats"></div><div class="plothead" id="plothead"></div>
+<div class="plot"><canvas id="plot" tabindex="0"></canvas></div></div></div>
+<div class="card setup"><div class="head" id="setuphead"></div><div class="seg modes" id="modes"></div><div id="inputs"></div><button class="advlink" data-a="advanced" id="advlink"></button>
+<div class="runrow" id="runrow"></div></div></div>
+<div id="warning" class="warning warntext" hidden></div><div class="card asideInfo" id="asideInfo"></div>
+<section id="other" hidden></section></main><footer id="foot"></footer>
+<dialog id="diag"><div class="row dhead"><h2 id="dt"></h2><button data-a="close" id="close" aria-label="閉じる"></button></div><div class="dialogbody" id="db"></div><div id="df" class="df"></div></dialog>
+<div id="toast" hidden role="status"></div><input id="import" type="file" accept=".json,application/json" hidden>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),all=(sel,root=document)=>[...root.querySelectorAll(sel)],clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),PI=Math.PI,TAU=2*PI,rad=d=>d*PI/180;
+const paths={
+force:'M12 2v20M7 7l5-5 5 5M7 17l5 5 5-5',flask:'M9 3h6M10 3v7l-6 9q-1 2 2 2h12q3 0 2-2l-6-9V3M7 15h10',compare:'M3 4h7v16H3zM14 4h7v16h-7z',search:'M18 10a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0M16 16l5 5M7 10h6m-3-3v6',
+book:'M12 6q-4-4-10-2v15q5-2 10 2 5-4 10-2V4q-6-2-10 2v15',folder:'M2 7V5a1 1 0 0 1 1-1h6l3 3h8a2 2 0 0 1 2 2v9q0 2-2 2H4q-2 0-2-2V7zm0 3h20',globe:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12h20M12 2q-9 10 0 20 9-10 0-20',
+sliders:'M3 6h5m4 0h9M3 12h10m4 0h4M3 18h4m4 0h10M12 6a2 2 0 1 1-4 0 2 2 0 1 1 4 0M17 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0M11 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
+reset:'M3 10a9 9 0 1 1 1.3 8M3 4v6h6',box:'M12 2 21 7v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10',cut:'M3 6h7v12H3zM14 6h7v12h-7zM12 2v20M3 11l5-5m-5 9 7-7m-6 10 6-6',glass:'M10 7h10q1 0 1 1v12q0 1-1 1H9q-1 0-1-1V8q0-1 2-1zm6-1V3H3v12h4M16 9v2m0 2v2h-2m-2 0h-2',
+layers:'m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',expand:'M9 3H3v6m12-6h6v6M3 15v6h6m6 0h6v-6',collapse:'M3 9h6V3m6 0v6h6M3 15h6v6m6 0v-6h6',
+plus:'M5 12h14M12 5v14',minus:'M5 12h14',home:'M4 10l8-7 8 7v10h-6v-6h-4v6H4z',target:'M20 12a8 8 0 1 1-16 0 8 8 0 0 1 16 0M12 2v4m0 12v4M2 12h4m12 0h4M13 12a1 1 0 1 1-2 0 1 1 0 1 1 2 0',
+eye:'M1 12q11-16 22 0-11 16-22 0M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0',wave:'M2 12h4l3-8 5 16 3-8h5',tag:'M20 3h-7L3 13l8 8 10-10V4zm-3 4h.1',timer:'M20 14a8 8 0 1 1-16 0 8 8 0 1 1 16 0M9 2h6m-3 0v4m0 8 4-4m2-2 2-2',angle:'M3 18 19 4M3 18h18m-7 0q0-4-3-7',gauge:'M3 18a10 10 0 1 1 18 0H3zm9-4 5-5m-11 3h1m5-5v1',
+rotate:'M3 8a9 9 0 1 1 0 8M3 3v5h5M12 8v5l3 2',play:'M6 3.8Q6 2 7.7 3L21 11q1.4 1 0 2L7.7 21Q6 22 6 20.2Z',pause:'M6 4h4v16H6zm9 0h4v16h-4z',rewind:'M5 5v14m14-14L8 12l11 7Z',more:'m8 5 7 7-7 7',x:'M5 5l14 14M19 5 5 19',
+download:'M12 2v14m-6-6 6 6 6-6M3 16v4q0 1 1 1h16q1 0 1-1v-4',upload:'M12 16V2m-6 6 6-6 6 6M3 16v4q0 1 1 1h16q1 0 1-1v-4',
+info:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 11v6m0-10v.5',alert:'M11 4Q12 2 13 4l9 16H2zM12 9v5m0 2v.5',check:'M4 13l5 5L20 6',save:'M3 3h14l4 4v14H3zM7 3v6h9V3M7 21v-8h10v8',
+trash:'M3 6h18M9 6V3h6v3m4 0-1 15H6L5 6m5 4v7m4-7v7',chart:'M3 3v18h18M6 16l5-6 4 3 6-8',bolt:'M3 8h18V4H3zm6 0v12l3 2 3-2V8m-6 6 6-2m-6 6 6-2',
+gear:'M12 2 21 7v10l-9 5-9-5V7zM16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0',mouse:'M5 10a7 7 0 1 1 14 0v5a7 7 0 1 1-14 0zm7-4v4',pin:'M2 6l5-4 2 1 3 3 6-2 3 3-6 6-4 1-3-3-5-2zM10 14l-7 7',
+camera:'M3 7h5l2-3h5l2 3h4v13H3zM16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0',file:'M5 2h9l5 5v15H5zm9 0v6h5M8 12h8m-8 5h8',fast:'M5 6l7 6-7 6m8-12 7 6-7 6'
+};
+const ico=n=>'<svg viewBox="0 0 24 24" class="i" aria-hidden="true"><path '+(['play','pause'].includes(n)?'fill="currentColor" stroke="none" ':'')+'d="'+paths[n]+'"/></svg>';
+const safe=s=>String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const btn=(a,n,t='',cls='',title='',attr='')=>'<button type="button" data-a="'+a+'" class="'+cls+'" '+(title?'title="'+safe(title)+'" aria-label="'+safe(title)+'"':'')+' '+attr+'>'+(n?ico(n):'')+(t?'<span>'+t+'</span>':'')+'</button>';
+let en=false, page='lab',viewMode='solid',large=false,labels=true,playing=false,pos=0,speed=20,lastTime=0,frame=0,toastTimer,guidePage=0;
+function L(ja,eng){return en?eng:ja}
+function toast(t){$('toast').hidden=false;$('toast').innerHTML=ico('check')+safe(t);clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,2900)}
+function modal(title,body,foot=''){let d=$('diag');$('dt').textContent=title;$('db').innerHTML=body;$('df').innerHTML=foot;$('df').hidden=!foot;$('db').scrollTop=0;if(!d.open)d.showModal()}
+function closeDialog(){$('diag').close()}
+function choices(cls,arr,v){return arr.map(([id,t,icon])=>btn(cls+'-'+id,icon,t,v==id?'on':'','','aria-pressed="'+(v==id)+'"')).join('')}
+function put(k,v){try{localStorage.setItem('bl3.1.'+k,JSON.stringify(v));return true}catch{return false}}
+function get(k,f){try{return JSON.parse(localStorage.getItem('bl3.1.'+k))??f}catch{return f}}
+
+
+// Lengths in mm, force in kN, elastic modulus in kN/mm². Nominal teaching values.
+const sizes={3:[.5,.35],4:[.7,.5],5:[.8,.5],6:[1,.75],8:[1.25,1],10:[1.5,1.25],12:[1.75,1.25],14:[2,1.5],16:[2,1.5],18:[2.5,1.5],20:[2.5,1.5],22:[2.5,1.5],24:[3,2],27:[3,2],30:[3.5,2],33:[3.5,2],36:[4,3]};
+const material={steel:[205,12,'鋼','Steel'],al:[70,23,'アルミ','Aluminum'],sus:[193,17,'ステンレス','Stainless steel'],cu:[110,17,'銅','Copper'],ti:[110,9,'チタン','Titanium']};
+const yieldRef={'4.8':320,'8.8':640,'10.9':900,'12.9':1080};
+const init={mode:'v',d:10,grade:'8.8',pitch:'0',T:40,K:.20,L:20,plate:'steel',A:.4,f:12.5,mu:.2,N:2000,kx:14,beta:.0035,z:25,h:24,Tp:125,Tb:125,cycles:4,ramp:8};
+let C={...init},records=[],sets=[],series;
+function modes(long=false){return {v:L(long?'横振動試験':'横振動',long?'Transverse vibration':'Vibration'),s:L(long?'へたり試験':'へたり',long?'Settlement':'Settling'),h:L(long?'熱サイクル試験':'熱変化',long?'Thermal cycles':'Heat'),t:L(long?'締付け試験':'締付け',long?'Torque ramp':'Torque')}}
+function mat(s){return material[s][en?3:2]}
+function limits(c){
+let m=c.d, tmax=Math.ceil(m*m*m*.105/10)*10;
+return {T:[m<=6?.1:1,tmax,m<=6?.1:1],K:[.1,.35,.01],L:[5,200,1],A:[0,2,.01],f:[1,100,.5],mu:[.05,.8,.01],N:[100,1000000,100],kx:[1,100,.5],beta:[0,.01,.0001],z:[0,100,1],h:[1,168,1],Tp:[-50,250,5],Tb:[-50,250,5],cycles:[1,20,1],ramp:[1,30,1]}
+}
+function clean(src){
+ const c={...init};if(!src||typeof src!=='object'||!['v','s','h','t'].includes(src.mode)||!Object.hasOwn(sizes,src.d))throw Error('Invalid');
+ c.mode=src.mode;c.d=+src.d;
+ if(Object.hasOwn(yieldRef,src.grade))c.grade=String(src.grade);
+ if(Object.hasOwn(material,src.plate))c.plate=String(src.plate);
+ c.pitch=+src.pitch===1?'1':'0';
+ for(let [k,[min,max,step]] of Object.entries(limits(c)))if(Number.isFinite(+src[k]))c[k]=+clamp(Math.round(+src[k]/step)*step,min,max).toFixed(6);
+ return c
+}
+function model(c){
+ const {d,L:len,mode}=c,p=sizes[d][+c.pitch],as=PI/4*(d-.9382*p)**2,f0=c.T/c.K/d,fy=as*yieldRef[c.grade]/1000,kb=205*as/(len+d*.5),kp=material[c.plate][0]*(PI/4*(2.2**2-1.1**2)*d*d)/len,ke=kb*kp/(kb+kp),th=len*1e-6*(material[c.plate][1]*(c.Tp-20)-12*(c.Tb-20)),s0=clamp(c.A?1-c.mu*f0/(c.kx*c.A):0,0,1);
+ const total={v:c.N,s:c.h,h:c.cycles,t:c.ramp}[mode],secs={v:c.N/c.f,s:c.h*3600,h:c.cycles*60,t:c.ramp}[mode];
+ function at(q){
+   q=clamp(q,0,1);const x=total*q;
+   let F=f0,phi=0,z=0,therm=0,temp=20;
+   if(mode==='v'){
+     const n=x; F=f0*Math.exp(-c.beta*s0*(n+150*Math.expm1(-n/150)));
+     phi=(f0-F)*360/(ke*p);
+   }
+   if(mode==='s'){z=c.z*(-Math.expm1(-5*q)) / (-Math.expm1(-5));F-=ke*z/1000}
+   if(mode==='h'){const w=(1-Math.cos(TAU*x))/2;therm=th*w;temp+=w*(c.Tp-20);F+=ke*therm}
+   if(mode==='t')F=q*f0;
+   F=Math.max(0,F);const stretch=F/kb;
+   return {q,x,F,phi,z,therm,temp,stretch,stress:F*1000/as,pct:F/f0*100,loss:f0-F,slip:mode==='v'?Math.max(0,c.A-c.mu*F/c.kx):0}
+ }
+ const data=Array.from({length:401},(_,i)=>at(i/400)),max=Math.max(...data.map(m=>m.F)),min=Math.min(...data.map(m=>m.F));
+ return {c:{...c},d,p,as,f0,fy,kb,kp,ke,s0,th,at,total,secs,data,max,min,end:at(1),invalid:max>=fy}
+}
+function fmt(x,d=1){return Number(x).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})}
+const fnum=f=>fmt(f,Math.abs(f)<100?2:1);
+function xname(m){return {v:L('振動回数','Cycles'),s:L('経過時間','Elapsed'),h:L('熱サイクル','Heat cycles'),t:L('経過時間','Elapsed')}[m]}
+function xunit(m){return {v:L('回','cycles'),s:'h',h:L('回','cycles'),t:'s'}[m]}
+function rateList(m){return {v:[.1,1,5,10,20,50,100,500,1000,10000,100000],s:[60,600,3600,10800,36000,86400],h:[1,5,10,20,50,100,500],t:[.1,.5,1,2,5]}[m]}
+function defaultRate(c){const t=model(c).secs/9;return rateList(c.mode).reduce((a,b)=>Math.abs(Math.log(a/t))<Math.abs(Math.log(b/t))?a:b)}
+function statusText(){
+ let m=series.at(pos);
+ if(playing)return L('試験中','Running');
+ if(pos===1)return L('試験完了','Complete');
+ if(pos>0)return L('一時停止','Paused');
+ return L('待機中','Ready')
+}
+function note(s=series,q=pos){
+ const c=s.c,m=s.at(q),a=s.end;
+ if(c.mode==='v'){
+   if(!s.s0)return L('初期の横荷重が摩擦力の目安以下です。このモデルでは戻り回転は起きません。振幅を大きくして変化を見てください。','The initial transverse force is below the friction threshold. This model shows no rotation. Try increasing the amplitude.');
+   if(!c.beta)return L('戻り係数をゼロにした仮想条件です。すべりが生じても、この試算では軸力は変わりません。','The assumed loss coefficient is zero. Slip causes no preload loss in this scenario.');
+   return q===0?L('オレンジの合いマークに注目。上板を横に揺らし、ナットの戻り回転と軸力の変化を観察します。','Watch the orange witness mark as the moving plate oscillates. Compare nut rotation and preload.'):L('戻り角 '+fmt(m.phi,2)+'° は、ねじの進み量 '+fmt(m.phi*s.p/360*1000,1)+' µm に相当します。横振動の動きは観察用に減速しています。','A rotation of '+fmt(m.phi,2)+'° corresponds to '+fmt(m.phi*s.p/360*1000,1)+' µm of travel. Motion is slowed for clarity.')
+ }
+ if(c.mode==='s')return L('合いマークは一致したままです。接触面が '+fmt(c.z,0)+' µm 沈む想定で、軸力は '+fnum(s.f0)+' kN から '+fnum(a.F)+' kN まで変化します。','The mark stays aligned. A settlement of '+c.z+' µm changes preload from '+fnum(s.f0)+' kN to '+fnum(a.F)+' kN.');
+ if(c.mode==='h')return L('20 °Cを基準に、板とボルトの熱膨張差を比較します。1周期は仮に60秒。両方の膨張量が同じなら軸力は変わりません。','Starting at 20 °C, compare plate and bolt expansion over assumed 60 s cycles. Equal expansion leaves preload unchanged.');
+ return L('トルクをゼロから設定値まで上げます。トルク係数 K を変えて、同じトルクで得られる軸力の違いを比べてください。','Ramp torque from zero to the set value. Change K to compare preload at the same torque.')
+}
+function summary(c){return modes()[c.mode]+'  ·  M'+c.d+' × '+sizes[c.d][+c.pitch]+'  ·  '+c.T+' N·m  ·  K '+c.K.toFixed(2)}
+function settingsLine(c){return {v:'±'+c.A.toFixed(2)+' mm · '+c.f+' Hz · μ '+c.mu.toFixed(2)+' · '+fmt(c.N,0)+' '+xunit('v'),s:c.z+' µm · '+c.h+' h',h:mat(c.plate)+' '+c.Tp+' °C · '+L('ボルト','Bolt')+' '+c.Tb+' °C × '+c.cycles,t:mat(c.plate)+' · '+c.L+' mm · '+c.ramp+' s'}[c.mode]}
+
+
+// CPU triangle rasterizer. A depth buffer keeps the helical flanks visible even without WebGL.
+const surf=document.createElement('canvas'),sc=surf.getContext('2d',{alpha:true});
+const cam={a:-.55,e:.46,zoom:1,pan:0,dy:0};
+let forceArrows=false,phase=0,renderID=0,detailID=0,fastDrag=false,canvasInfo;
+function resetCam(){Object.assign(cam,{a:viewMode==='cut'?-.16:-.55,e:viewMode==='cut'?.13:.46,zoom:1,pan:0,dy:0})}
+function refresh(fast=false){
+ if(page!=='lab')return;
+ clearTimeout(detailID);
+ if(!renderID)renderID=requestAnimationFrame(()=>{renderID=0;drawModel(fast||fastDrag||playing)});
+ if(fast&&!playing)detailID=setTimeout(()=>refresh(),130);
+}
+const {cos,sin,abs,sqrt,max,min,exp,floor,ceil}=Math;
+const noise=Float32Array.from({length:65536},(_,i)=>{let v=Math.imul(i+139,1597334677);v=Math.imul(v^(v>>>16),2246822507);return ((v^(v>>>13))&1023)/1024-.5});
+function drawModel(fast){
+ let cv=$('view'),W=cv.clientWidth,H=cv.clientHeight;if(!W||!H)return;
+ const dpr=min(2.5,window.devicePixelRatio||1),fine=!fast,ratio=fine?min(3,max(1.55,dpr*1.2)):min(1,430/H),outW=Math.round(W*dpr),outH=Math.round(H*dpr);
+ if(cv.width!==outW||cv.height!==outH){cv.width=outW;cv.height=outH}
+ let g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
+ const cut=viewMode==='cut',ex=viewMode==='explode',ghost=viewMode==='glass',sh=series.at(pos),
+ a=cam.a,e=cam.e,ca=cos(a),sa=sin(a),ce=cos(e),se=sin(e),small=W<560,
+ markA=-.17,rot=C.mode==='t'?((1-pos)*shrinkAngle()):rad(sh.phi),
+ gap=ex?5.15:0,te=clamp(6.8+.08*(C.L-20),5,10.8),
+ contact=C.mode==='s'?sh.z*.008:0,lift=C.mode==='h'?clamp(sh.therm*8,-1.5,1.5):0,
+ ub=te+gap+lift-contact,lo=-te-gap,nt=ub+1.65+gap*2,ny=nt+7.6,bh=lo-1.5-gap*2,bt=bh-6.45,
+ boltTop=te+14.9-3*gap+clamp((sh.stretch-series.f0/series.kb)*(C.mode==='t'?12:3),-2.8,2.8)+lift,
+ p=clamp(series.p/series.d*10,1.15,1.75),px= !ex&&C.mode==='v'?sin(phase)*min(.95,sh.slip*3):0,
+ extentZ=abs(sa)*20+abs(ca)*13.5,abse=abs(se),
+ top=max((max(ny,boltTop))*ce+(ex?9:5)*abse,ub*ce+abse*extentZ),
+ base=max(-bt*ce+abse*9,-lo*ce+abse*extentZ),extra=small?93:91,
+ scale=min((H-extra)/(top+base+.45),(W-(small?22:70))/(2*max(16,abs(ca)*20+abs(sa)*13.5)))*cam.zoom,
+ ox=W*.5+cam.pan,oy=H*.5+4+(top-base)*.5*scale+cam.dy;
+ function shrinkAngle(){return TAU*(series.f0/series.ke)/series.p}
+ function point(x,y,z){let z0=x*sa+z*ca;return [ox+scale*(x*ca-z*sa),oy+scale*(z0*se-y*ce),z0*ce+y*se]}
+ canvasInfo={W,H,ox,oy};
+ // A world-space reference plane and soft studio contact shadow.
+ g.save();
+ let gy=bt-.4;
+ if(se>.025){
+   g.translate(ox,oy-gy*ce*scale);g.transform(ca,sa*se,-sa,ca*se,0,0);
+   let step=5*scale;let span=Math.min(85,ceil(1.55*max(H,W)/step));
+   for(let major of [false,true]){
+    g.beginPath();
+    for(let j=-span;j<=span;j++){if((j%4===0)!==major)continue;let t=j*step;
+      g.moveTo(-span*step,t);g.lineTo(span*step,t);g.moveTo(t,-span*step);g.lineTo(t,span*step)}
+    g.strokeStyle=major?'rgba(118,159,202,.19)':'rgba(122,160,205,.1)';g.lineWidth=major?1.25:.85;g.stroke();
+   }
+   g.rotate(-a);g.scale(scale,scale);
+   for(let [r,opacity] of [[33,.45],[21,.5],[12,.88]]){
+    let shadow=g.createRadialGradient(0,0,0,0,0,r);shadow.addColorStop(0,'rgba(1,6,14,'+opacity+')');shadow.addColorStop(.61,'rgba(2,8,15,'+(opacity*.62)+')');shadow.addColorStop(1,'rgba(2,9,16,0)');g.fillStyle=shadow;g.fillRect(-r,-r,r*2,r*2);
+   }
+ }
+ g.restore();
+ const s=scale*ratio,wd=Math.ceil(min(W*ratio,53*s+4)),ht=ceil(min(H*ratio,(top+base+6)*s+4)),dx=floor(clamp((ox*ratio-wd*.5),0,max(0,W*ratio-wd))),dy=floor(clamp((oy*ratio-ht*.5+(base-top)*s*.5),0,max(0,H*ratio-ht))),
+  cx=ox*ratio-dx,cy=oy*ratio-dy;
+ if(wd<1||ht<1)return;
+ if(surf.width!==wd||surf.height!==ht){surf.width=wd;surf.height=ht}
+ const im=sc.createImageData(wd,ht),buf=im.data,depth=new Float32Array(wd*ht);depth.fill(-1e4);
+ let back,backZ;
+ // Triangle scan conversion with affine screen-space interpolation (orthographic camera).
+ function tri(A,B,D,m,gloss){
+  if(A[1]>B[1]){let v=A;A=B;B=v}if(B[1]>D[1]){let v=B;B=D;D=v}if(A[1]>B[1]){let v=A;A=B;B=v}
+  let full=D[1]-A[1],y1=max(0,ceil(A[1])),y2=min(ht,ceil(D[1]));if(y2<=y1||full<.0001)return;
+  let spanX=(D[0]-A[0])/full,spanZ=(D[2]-A[2])/full,spanL=(D[3]-A[3])/full;
+  for(let y=y1;y<y2;y++){
+   let t=y-A[1],X=A[0]+t*spanX,Z=A[2]+t*spanZ,I=A[3]+t*spanL,U=y<B[1]?A:B,V=y<B[1]?B:D,dt=(y-U[1])/(V[1]-U[1]||1),xx=U[0]+dt*(V[0]-U[0]),zz=U[2]+dt*(V[2]-U[2]),ii=U[3]+dt*(V[3]-U[3]);
+   if(xx<X){let z=X;X=xx;xx=z;z=Z;Z=zz;zz=z;z=I;I=ii;ii=z}
+   let k0=max(0,ceil(X)),k1=min(wd,ceil(xx));if(k1<=k0)continue;
+   let inv=1/(xx-X),dz=(zz-Z)*inv,di=(ii-I)*inv;Z+=(k0-X)*dz;I+=(k0-X)*di;
+   let u0=(y-cy)/s;
+   for(let x=k0,idx=y*wd+k0;x<k1;x++,idx++,Z+=dz,I+=di){
+    if(depth[idx]>=Z)continue;
+    depth[idx]=Z;
+    let v=(x-cx)/s,dd=u0*se+Z*ce,Xw=ca*v+sa*dd,Zw=ca*dd-sa*v,Yw=Z*se-u0*ce,radial=Xw*Xw+Zw*Zw,l=I;
+    const grain=noise[(idx*31+y*89)&65535];
+    // Machined metal: long, coherent tool marks and fine irregular surface grain.
+    if(m===1||m===2){
+     let t=gloss?Zw:Yw,brush=noise[((t*52)|0)&65535]*9+grain*9;
+     if(gloss){
+      let d=sqrt(radial);
+      l=(l+.9*Zw-.48*Xw);
+      if(!ex&&Yw>0)l*=.51+.49*min(1,max(0,(d-10)*.3));
+      if(!ex&&Yw<0)l*=.62+.38*min(1,max(0,(d-10)*.3));
+      if(!ex&&Yw>0)l*=1-.28*max(0,1-((Xw-2)**2+(Zw-1)**2)/236);
+     }else{l+=.42*v-1.12*abs(Yw);if(!ex)l*=.45+.55*min(1,abs(Yw)*1.5)}
+     l+=brush;
+    }else if(m===3||m===4||m===5||m===0){
+     let r=sqrt(radial);
+     if(gloss){
+      l+=grain*9+noise[((r*33)|0)&65535]*13+noise[((r*9)|0)&65535]*5;
+      l+=34*abs((v+.1)/(r+.5))-19*(dd/(r+.5));
+      if(!ex&&m===4)l*=.5+.5*min(1,max(.04,(r-8.35)*.87));
+      if(m===3&&Yw>nt)l*=.64+.36*min(1,max(.02,(r-5)*.63));
+     }else{
+      l+=grain*11+noise[((Yw*51)|0)&65535]*9+noise[((Yw*9)|0)&65535]*4;
+      l+=.45*v-.5*dd;
+      if(m===3&&!ex)l*=.65+.35*min(1,abs(Yw-(Yw>0?nt:bh))*1.45);
+      if(m===5){l*=.89;l+=noise[((v*71)|0)&65535]*6;if(!ex&&Yw>0)l*=.63+.37*min(1,abs(Yw-ny)*.83)}
+     }
+    }
+    let R,G,Bb;
+    if(m===1){R=l*.66;G=l*.8;Bb=l*.976;if(l>187){R+=(l-187)*.76;G+=(l-187)*.45}}
+    else if(m===2){R=l*.36;G=l*.59;Bb=l*.86;if(l>177){R+=(l-177)*.94;G+=(l-177)*.62}}
+    else if(m===6){R=255;G=105+min(50,l*.16);Bb=31+grain*9}
+    else if(m>=7){let hatch=((floor((Xw+Yw*((m===7||m===10)?-1:1))*2.1)%4)===0)?.71:1;if(m===7){R=109*hatch;G=167*hatch;Bb=200*hatch}else if(m===10){R=68*hatch;G=175*hatch;Bb=166*hatch}else if(m===11){R=113*hatch;G=129*hatch;Bb=153*hatch}else if(m===9){R=59*hatch;G=122*hatch;Bb=170*hatch}else{R=185*hatch;G=209*hatch;Bb=222*hatch}}
+    else{R=l*.953-3;G=l*1.018;Bb=l*1.087+7}
+    let k=idx*4;
+    if(ghost&&back&&(m===1||m===2)){let op=backZ[idx]>-999?.26:.49;buf[k]=R*op+(1-op)*back[k];buf[k+1]=G*op+(1-op)*back[k+1];buf[k+2]=Bb*op+(1-op)*back[k+2];buf[k+3]=backZ[idx]>-999?255:135}
+    else{buf[k]=R;buf[k+1]=G;buf[k+2]=Bb;buf[k+3]=255}
+   }
+  }
+ }
+ function project(x,y,z,intensity=160){
+  let d=x*sa+z*ca;return [cx+(x*ca-z*sa)*s,cy+(d*se-y*ce)*s,d*ce+y*se,intensity]
+ }
+ function quad(A,B,D,E,m,gloss=false){tri(A,B,D,m,gloss);tri(A,D,E,m,gloss)}
+ function steel(nx,ny,nz,x,y,z,plate){
+  let h=nx*ca-nz*sa,d=nx*sa+nz*ca,v=ny*ce-d*se,k=d*ce+ny*se;
+  let u=x*ca-z*sa;
+  let key=max(0,-h*.53+v*.79+k*.32),fill=max(0,h*.8+v*.36+k*.25);
+  let lum=46+74*key+42*fill+24*ny;
+  let rx=h*2*k,ry=v*2*k,rz=2*k*k-1;
+  function bell(x){return 1/(1+x*x)}
+  let glint=bell((rx+.80+u*.018)*7)*112+bell((rx-.66+u*.02)*11)*132+bell((rx+.21-u*.009)*18)*81;
+  let band=bell((ry-.68)*7.2)*71+bell((ry+.78)*13)*58;
+  let finish=plate?.48:1;
+  if(abs(ny)>.98)lum=ny>0?162-1.65*u:96-1.8*u;
+  else lum+=finish*(glint*(.44+.56*max(0,rz)) + band + 54*max(0,1-abs(k)*4));
+  if(abs(ny)>.25&&abs(ny)<.97)lum+=ny>0?65:-13;
+  return clamp(lum,35,277)
+ }
+ // Each polar section is a closed profile. Helix boundaries are generated from pitch and angle.
+ const steps=fast?84:192;
+ function turn(m,profile,off=0,center=0,from=cut?PI*.5:0,to=cut?PI*1.5:TAU,segments=cut?steps/2:steps,cap=true){
+   let prev=null,anglePrev;
+   for(let i=0;i<=segments;i++){
+    const angle=from+(to-from)*i/segments,sn=sin(angle),cs=cos(angle),path=profile(angle),P=path.map(([r,y])=>[r*sn+center,y,r*cs]);
+    if(cut&&cap&&(i===0||i===segments)){
+      let smooth=path.cutLines;
+      if(smooth){for(let l of smooth){const [r1,r2,y1,y2,r3,r4]=l;
+        quad(project(r1*sn+center,y1,0),project(r2*sn+center,y1,0),project((r4??r2)*sn+center,y2,0),project((r3??r1)*sn+center,y2,0),m===1?7:m===2?9:m===3&&off===1?10:m===4?11:8)
+      }}
+    }
+    if(prev){
+     for(let j=1;j<P.length;j++){
+      let A=prev[j-1],B=P[j-1],D=P[j],E=prev[j];
+      let ux=B[0]-A[0]+D[0]-E[0],uy=B[1]-A[1]+D[1]-E[1],uz=B[2]-A[2]+D[2]-E[2];
+      let vx=D[0]-B[0]+E[0]-A[0],vy=D[1]-B[1]+E[1]-A[1],vz=D[2]-B[2]+E[2]-A[2];
+      let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx,mag=sqrt(nx*nx+ny*ny+nz*nz);
+      if(mag<1e-8)continue;nx/=mag;ny/=mag;nz/=mag;
+      if((nx*sa+nz*ca)*ce+ny*se<-.000001)continue;
+      let plate=m===1||m===2;
+      function vertex(q){return project(q[0],q[1],q[2],steel(nx,ny,nz,q[0],q[1],q[2],plate))}
+      let paint=m;
+      if(m===3&&off===1&&abs(Math.atan2(sin((angle+anglePrev)/2-markA-rot),cos((angle+anglePrev)/2-markA-rot)))<.075)paint=6;
+      if(m===4&&off===1&&abs(Math.atan2(sin((angle+anglePrev)/2-markA),cos((angle+anglePrev)/2-markA)))<.073)paint=6;
+      quad(vertex(A),vertex(B),vertex(D),vertex(E),paint,abs(ny)>.98)
+     }
+    }
+    prev=P;anglePrev=angle
+   }
+ }
+ function hex(r,t){let k=PI/3,ang=t-k*Math.round(t/k);return min(r/cos(ang),r*1.142)}
+ function rings(path,cutr,mat=0){
+    if(cut){let lines=[],i=1;for(;i<path.length;i++){let [r,y]=path[i-1],[r1,y1]=path[i];if(y1>y)lines.push([cutr,r,y,y1,cutr,r1])}path.cutLines=lines}
+    return path
+ }
+ function thread(t,b,topy,inside){
+   let r=5,root=r-.57*p,arr=[],flank=[[0,root],[.13,root],[.445,r],[.57,r],[.88,root]];
+   for(let i=floor(b/p)-2;i<=ceil(topy/p);i++)for(let [q,R] of flank){
+    let y=p*(i+q+t/TAU);
+    
+    arr.push([R+(inside?.08:0),clamp(y,b,topy)])
+   }
+   return arr
+ }
+ function nut(){
+  turn(3,(t)=>{
+   let r=hex(8.45,t-rot+.025),b=nt,u=ny;
+   let outer=[[7.88,b],[r-.16,b+.64],[r,b+.84],[r,u-.93],[r-.11,u-.75],[8.03,u-.1],[7.86,u],[5.64,u],[5.2,u-.35]];
+   let inner=thread(t,b+.39,u-.39,true);
+   let path=[...outer,...inner.slice().reverse(),[5.18,b+.38],[5.64,b],[7.88,b]];
+   if(cut){path.cutLines=[];for(let i=1;i<inner.length;i++){let [r1,y1]=inner[i-1],[r2,y2]=inner[i];if(y2>y1)path.cutLines.push([r1,r-.05,y1,y2,r2,r-.05])}
+    path.cutLines.push([5.46,7.86,b,b+.39,5.15,r-.05],[5.15,r-.05,u-.39,u,5.45,7.86])}
+   return path
+  },1)
+ }
+ function washer(b,u,up){
+  turn(4,()=>rings([[10.12,b],[10.36,b+.25],[10.36,u-.22],[10.13,u],[5.52,u],[5.42,u-.15],[5.42,b+.15],[5.54,b],[10.12,b]],5.43),up?1:0)
+ }
+ function plate(b,u,upper){
+   let x=upper?px:0;
+   turn(upper?1:2,t=>{
+     let X=abs(sin(t)),Z=abs(cos(t)),r=min(20/X,13.5/Z,32.15/(X+Z)),l=.12;
+     return rings([[r-.53,b],[r-.11,b+.36],[r,b+.51],[r,u-.46],[r-.13,u-.31],[r-.55,u],[6.05,u],[5.78,u-.25],[5.78,b+.25],[6.05,b],[r-.53,b]],5.78)
+   },0,x);
+   if(upper&&!cut){
+     let zz=10.05,zz2=13.32,mx=Math.tan(markA);
+     quad(project(zz*mx-.60+x,u+.025,zz),project(zz*mx+.60+x,u+.025,zz),project(zz2*mx+.60+x,u+.025,zz2),project(zz2*mx-.60+x,u+.025,zz2),6)
+   }
+ }
+ // Solid bolt core, threaded end, chamfered hexagonal head and two annular washers.
+ turn(3,t=>{let r=hex(8.46,t-.14);return rings([[0,bt],[7.92,bt],[r-.14,bt+.7],[r,bt+.87],[r,bh-.4],[r-.2,bh-.2],[7.95,bh],[0,bh]],0)});
+ turn(0,t=>rings([[0,bh-.1],[4.98,bh-.1],[4.98,(te*.12-3*gap)],[4.46,(te*.12-3*gap)+.37],[0,(te*.12-3*gap)+.37]],0));
+ turn(5,t=>{let path=thread(t,(te*.12-3*gap)+.15,boltTop-.55,false);return rings([[0,(te*.12-3*gap)+.15],...path,[4.27,boltTop-.55],[4.04,boltTop-.08],[3.93,boltTop],[0,boltTop]],0)});
+ washer(ub+gap,ub+gap+1.65,true);washer(lo-gap-1.5,lo-gap,false);nut();
+ if(ghost){back=buf.slice();backZ=depth.slice()}
+ plate(-te-gap,-gap-.045,false);plate(gap+.045,ub,true);
+ sc.putImageData(im,0,0);
+ g.imageSmoothingEnabled=true;g.imageSmoothingQuality=fast?'low':'high';g.drawImage(surf,dx/ratio,dy/ratio,wd/ratio,ht/ratio);
+ function leader(pt,txt,left,shift,color='#52e2cf'){
+   let [x,y]=pt;
+   g.font='500 '+(small?12:13.5)+'px '+fontJP;
+   const tw=g.measureText(txt).width,border=small?14:28;
+   let end=left?max(border,ox-27.8*scale-tw*.48):min(W-border,ox+27.8*scale+tw*.48);
+   let dir=left?-1:1,tgt=clamp(y+shift,small?78:90,H-(small?64:74)),bend=x+dir*min(abs(tgt-y)*.96,abs(end-x)*.52);
+   if(dir*(end-x)<tw+9||x<6||x>W-6||y<51||y>H-29)return;
+   g.save();g.beginPath();g.moveTo(x,y);g.lineTo(bend,tgt);g.lineTo(end,tgt);g.lineWidth=1;g.strokeStyle=color+'a5';g.stroke();
+   g.beginPath();g.arc(x,y,5.5,0,TAU);g.strokeStyle=color+'b0';g.fillStyle='#0c19258a';g.fill();g.stroke();g.beginPath();g.arc(x,y,2.6,0,TAU);g.fillStyle=color;g.fill();
+   g.textAlign=left?'left':'right';g.textBaseline='bottom';g.shadowColor='#07121b';g.shadowBlur=6;g.fillStyle='#e0ebf7';g.fillText(txt,end,tgt-5);g.restore()
+ }
+ if(labels&&cam.zoom<=1.36&&!forceArrows){
+   const r0=hex(8.45,markA+.025),an=markA+rot;
+   if(cut){
+    leader(point(-6.55,(nt+ny)*.5,0),L('めねじ','Internal thread'),true,-18);
+    leader(point(3,0,0),L('軸部','Shank'),false,-15);
+    if(!small)leader(point(-11,-te*.6,0),L('固定板','Fixed plate'),true,21,'#79b8ff')
+   }else{
+    let nutpt=a-.77;
+    if(e>=0){
+     leader(point(7.9*sin(nutpt),ny-.8,7.9*cos(nutpt)),L('六角ナット','Hex nut'),true,-scale*3.4);
+     if(cos(an-a)>.18)leader(point(r0*sin(an),ny-2.3,r0*cos(an)),L('合いマーク','Witness mark'),false,-scale*4.7,'#ff9959');
+     else leader(point(4*sin(a+.65),boltTop-1,4*cos(a+.65)),L('ねじ山','Thread'),false,-18)
+    }
+    if(!small||ex){
+     let side=sa<0?-1:1,corner=ca>0?1:-1;
+     if(abs(sa)>.18)leader(point(19.94*side+px,(ub+gap)*.5,corner*2.6),C.mode==='v'?L('可動板','Moving plate'):L('上板','Upper plate'),side*ca<0,scale*1.7,'#72c8fa');
+     leader(point(-side*8,(lo-gap)*.5,corner*13.47),L('固定板','Fixed plate'),side*ca>0,scale*2.6,'#83b7ff')
+    }
+   }
+ }
+ if(cut&&forceArrows){
+  const ratio=clamp(sh.F/series.f0,0,1.55),c0='#52f5d8',c1='#ffac6a';
+  g.save();
+  function arrow(x,from,to,col){
+    let p=point(x,from,.3),b=point(x,to,.3),sign=Math.sign(b[1]-p[1]);if(!sign||ratio<.0001)return;
+    let h=min(10,abs(p[1]-b[1])*.36),r=min(5.6,h*.66);
+    g.lineWidth=clamp(1+ratio*2,1,5);g.strokeStyle=g.fillStyle=col;g.shadowColor='#03131c';g.shadowBlur=5;
+    g.beginPath();g.moveTo(p[0],p[1]);g.lineTo(b[0],b[1]-sign*h);g.stroke();g.beginPath();g.moveTo(b[0],b[1]);g.lineTo(b[0]-r,b[1]-sign*h);g.lineTo(b[0]+r,b[1]-sign*h);g.fill();
+  }
+  for(let side of [-1,1]){
+   arrow(0,side*1.6,side*(te+4.6)*(.4+.6*min(1.2,ratio)),c0);
+   for(let x of [-11,11])arrow(x,side*(te+4.9),side*(te+4.9-(te+3.8)*(.38+.62*min(1,ratio))),c1)
+  }
+  if(cam.zoom<=1.45){
+    leader(point(-11,-te*.38,0),L('圧縮','Clamp'),true,16,c1);
+    leader(point(0,te*.68,0),L('引張','Tension')+'  '+fnum(sh.F)+' kN',false,-22,c0)
+  }
+  g.restore()
+ }
+ // Camera orientation widget.
+ const origin=[small?35:48,H-(small?38:46)],axis=[[ca,se*sa,'X','#ff876c'],[-sa,se*ca,'Z','#72b6ff'],[0,-ce,'Y','#54dec5']];
+ g.lineWidth=1.7;g.font='600 11px Arial';g.textAlign='center';g.textBaseline='middle';
+ for(let [x,y,t,c] of axis){let s0=small?18:21;g.strokeStyle=g.fillStyle=c;g.beginPath();g.moveTo(...origin);g.lineTo(origin[0]+x*s0,origin[1]+y*s0);g.stroke();g.fillText(t,origin[0]+x*(s0+9),origin[1]+y*(s0+9))}
+ g.fillStyle='#ccd9e8';g.beginPath();g.arc(...origin,2.7,0,TAU);g.fill();
+ if(playing||pos>0||cut||ex){
+  let status=(cut?(forceArrows?L('軸力の模式図','Load path'):L('縦断面','Section')):ex?L('分解図','Exploded'):C.mode==='v'?L('動作は低速表示','Slow motion'):C.mode==='s'||C.mode==='t'||C.mode==='h'?L('変形を拡大','Scaled deflection'):'');
+  g.font='500 12px '+fontJP;g.textAlign='left';g.fillStyle='#b0c7dc';g.fillText(status,small?12:22,small?61:70)
+ }
+}
+const fontJP='Arial,"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,"Noto Sans CJK JP",sans-serif';
+const pts=new Map();let prevPinch=0;
+function zoomBy(f){cam.zoom=clamp(cam.zoom*f,.64,3.8);if(cam.zoom<1.06){cam.pan=0;cam.dy=0}refresh(true)}
+$('view').addEventListener('wheel',ev=>{ev.preventDefault();zoomBy(Math.exp(-ev.deltaY*.0012))},{passive:false});
+$('view').onpointerdown=ev=>{pts.set(ev.pointerId,[ev.clientX,ev.clientY]);$('view').setPointerCapture(ev.pointerId);fastDrag=true;prevPinch=0};
+$('view').onpointermove=ev=>{
+ let p=pts.get(ev.pointerId);if(!p)return;let x=ev.clientX,y=ev.clientY;pts.set(ev.pointerId,[x,y]);
+ if(pts.size===2){let [a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(prevPinch>0)zoomBy(d/prevPinch);prevPinch=d;cam.pan=clamp(cam.pan+(x-p[0])*.5,-300,300);cam.dy=clamp(cam.dy+(y-p[1])*.5,-400,400)}
+ else if(ev.shiftKey||ev.buttons===2){cam.pan=clamp(cam.pan+x-p[0],-400,400);cam.dy=clamp(cam.dy+y-p[1],-450,450)}
+ else{cam.a-=(x-p[0])*.009;cam.e=clamp(cam.e+(y-p[1])*.009,-1.53,1.53);if(viewMode==='cut')cam.a=clamp(cam.a,-1.43,1.43)}
+ refresh(true)
+};
+function endPointer(e){pts.delete(e.pointerId);prevPinch=0;if(!pts.size){fastDrag=false;refresh()}}
+$('view').onpointerup=$('view').onpointercancel=$('view').onlostpointercapture=endPointer;
+$('view').oncontextmenu=e=>e.preventDefault();$('view').ondblclick=()=>{resetCam();refresh()};
+$('view').onkeydown=e=>{if(e.key.startsWith('Arrow')){e.preventDefault();cam.a+=(e.key==='ArrowLeft'?1:e.key==='ArrowRight'?-1:0)*.13;cam.e=clamp(cam.e+(e.key==='ArrowUp'?.13:e.key==='ArrowDown'?-.13:0),-1.5,1.5);refresh(true)}else if(['+','=','-'].includes(e.key))zoomBy(e.key==='-'?.85:1.18);else if(e.key==='Home'){resetCam();refresh()}};
+
+
+const colors=['#43e4ce','#ff9b5f','#80aeff','#d59dff'];
+let plotBounds=[0,1],compareQ=1,chartPercent=false;
+function chart(canvas,list,prog,cmp=false,percent=false,exporting=false){
+ if(!canvas||!list.length)return;
+ let w=exporting?canvas.width:canvas.clientWidth,h=exporting?canvas.height:canvas.clientHeight;if(!w||!h)return;
+ const ratio=exporting?1:min(2.5,window.devicePixelRatio||1),compact=w<480,s=exporting?1.65:1;
+ let g=canvas.getContext('2d'),ww=Math.round(w*ratio),hh=Math.round(h*ratio);if(canvas.width!==ww||canvas.height!==hh){canvas.width=ww;canvas.height=hh}
+ g.setTransform(ratio,0,0,ratio,0,0);g.clearRect(0,0,w,h);
+ const series0=list[0],ff=m=>percent?m.pct:m.F,mode=series0.c.mode,peak=max(...list.flatMap(r=>r.data.map(ff))),minV=min(...list.flatMap(r=>r.data.map(ff))),xspan=cmp?100:series0.total;
+ const n=cmp?5:h>124?4:3,range=max(peak,0.01),yStep=10**floor(Math.log10(range/n)),
+  step=[1,1.25,1.5,2,2.5,3,4,5,6,7.5,8,10].find(x=>x*yStep*n>=range-1e-8)*yStep||range/n;
+ let ymax=step*n,ymin=0;
+ if(!cmp&&mode==='h'&&peak>minV&&peak-minV<peak*.25){let padding=(peak-minV)*.22;ymin=max(0,minV-padding);ymax=peak+padding}
+ const lg=range>=1000||range<1, l=(compact?(lg?41:33):(lg?51:39))*s,r=(compact?10:15)*s,t=9*s,b=h-23*s,dx=w-l-r;
+ if(!exporting)plotBounds=[l,dx];
+ let X=x=>l+dx*x,Y=y=>b-(y-ymin)/(ymax-ymin)*(b-t);
+ g.font=(compact?11.6:12.5)*s+'px '+fontJP;g.textBaseline='middle';g.lineWidth=1*s;g.lineJoin='round';
+ function line(x1,y1,x2,y2,color='#2a3746'){g.beginPath();g.strokeStyle=color;g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke()}
+ const fshort=x=>x>=1000000?x/1000000+'M':x>=10000?(+(x/1000).toFixed(1))+'k':fmt(x,x%1?1:0);
+ for(let i=0;i<=n;i++){
+  let y=t+(b-t)*i/n,v=ymax-(ymax-ymin)*i/n;
+  g.fillStyle='#91a4b9';g.textAlign='right';g.fillText(+(v.toFixed(peak<.1?3:peak<2||ymin>0?2:1))+(percent?'%':''),l-9*s,y);
+  line(l,y,w-r,y)
+ }
+ const nX=compact?4:mode==='v'&&xspan===2000?8:4;
+ for(let i=0;i<=nX;i++){
+  let x=X(i/nX);
+  g.setLineDash([2*s,4*s]);line(x,t,x,b,'#293a4b');g.setLineDash([]);g.textAlign=i===nX?'right':i?'center':'left';g.fillStyle='#91a4b9';g.fillText(fshort(xspan*i/nX)+(cmp?'%':''),x,b+15*s)
+ }
+ for(let j=0;j<list.length;j++){
+  let sr=list[j],col=colors[j],end=sr.at(prog),xx=X(prog),yy=Y(ff(end));
+  function path(q){g.beginPath();g.moveTo(l,Y(ff(sr.data[0])));for(let k=1;k<sr.data.length&&k<=400*q;k++){let a=sr.data[k];g.lineTo(X(a.q),Y(ff(a)))}g.lineTo(X(q),Y(ff(sr.at(q))))}
+  if(!cmp){
+    path(1);g.lineTo(w-r,b);g.lineTo(l,b);g.closePath();let grad=g.createLinearGradient(0,t,0,b);grad.addColorStop(0,'#2ce0c82e');grad.addColorStop(1,'#29d6c004');g.fillStyle=grad;g.fill()
+  }
+  path(1);g.lineWidth=cmp?2.5*s:2*s;g.strokeStyle=cmp?col:prog===0?'#42dfcdbf':'#71889e';g.setLineDash(cmp?[[],[8,4],[4,3],[13,3,3,3]][j]:[5*s,4*s]);g.stroke();g.setLineDash([]);
+  if(!cmp&&prog>0){path(prog);g.strokeStyle=col;g.lineWidth=2.6*s;g.stroke();g.lineTo(xx,b);g.lineTo(l,b);g.closePath();g.fillStyle='#40cbb619';g.fill()}
+  g.lineWidth=1*s;if(prog>0&&prog<1)line(xx,t,xx,b,cmp?'#acc9dd55':'#64e3cb89');
+  g.beginPath();g.arc(xx,yy,7.5*s,0,TAU);g.fillStyle=col+'2e';g.fill();g.beginPath();g.arc(xx,yy,4*s,0,TAU);g.fillStyle=col;g.fill();g.strokeStyle='#0d1720';g.lineWidth=1.15*s;g.stroke();
+ }
+}
+function labelsOf(k){
+ return {d:[L('ボルト径','Bolt size')],grade:[L('強度区分','Property class')],pitch:[L('ねじピッチ','Thread pitch')],plate:[L('被締結材','Plate material')],T:[L('締付トルク','Torque'),'N·m'],K:[L('トルク係数 K','Nut factor K'),''],A:[L('変位振幅','Amplitude'),'mm'],f:[L('振動周波数','Frequency'),'Hz'],mu:[L('接合面の摩擦係数 μ','Joint friction μ'),''],L:[L('締付長さ','Grip length'),'mm'],N:[L('振動回数','Cycles'),L('回','')],kx:[L('仮想横剛性','Lateral stiffness'),'kN/mm'],beta:[L('仮想減衰係数 β','Loss factor β'),L('/回','/cycle')],z:[L('最終沈み込み量','Final settlement'),'µm'],h:[L('観察時間','Duration'),'h'],Tp:[L('板の到達温度','Plate target'),'°C'],Tb:[L('ボルトの到達温度','Bolt target'),'°C'],cycles:[L('サイクル数','Cycles'),L('回','')],ramp:[L('締付時間','Ramp time'),'s']}[k]
+}
+function optionHtml(opts,v){return opts.map(([value,t])=>'<option value="'+value+'" '+(String(value)===String(v)?'selected':'')+'>'+t+'</option>').join('')}
+function selectField(k,c=C){
+ let opts={d:Object.keys(sizes).map(d=>[d,'M'+d]),grade:Object.keys(yieldRef).map(g=>[g,g]),pitch:sizes[c.d].map((p,i)=>[i,(i?L('細目','Fine'):L('並目','Coarse'))+' '+p]),plate:Object.keys(material).map(m=>[m,mat(m)])};
+ return '<label class="sel"><span>'+labelsOf(k)[0]+'</span><select data-field="'+k+'">'+optionHtml(opts[k],c[k])+'</select></label>'
+}
+function ranger(k,c=C,limitsVisible=false){
+ let [l,u]=labelsOf(k),[a,b,step]=limits(c)[k],val=c[k],spec=' min="'+a+'" max="'+b+'" step="'+step+'" data-field="'+k+'"',dig=k==='f'?1:String(step).split('.')[1]?.length||0;
+ return '<div class="rang"><div class="row"><span>'+l+'</span><span class="val"><input type="number" inputmode="decimal" aria-label="'+l+L('の数値',' value')+'" value="'+val.toFixed(dig)+'"'+spec+'>'+(u?'<small>'+u+'</small>':'')+'</span></div><input aria-label="'+l+'" type="range" style="--v:'+100*(val-a)/(b-a)+'%" value="'+val+'"'+spec+'>'+(limitsVisible?'<div class="limits"><span>'+a+'</span><span>'+b+'</span></div>':'')+'</div>'
+}
+function two(a,b,c=C){return '<div class="selectrow">'+selectField(a,c)+selectField(b,c)+'</div>'}
+function topbar(){
+ $('tabs').innerHTML=choices('tab',[['lab',L('実験室','Lab'),'flask'],['compare',L('条件比較','Compare'),'compare'],['cases',L('原因究明','Cases'),'search'],['guide',L('技術図鑑','Guide'),'book']],page);
+ $('actions').innerHTML=btn('records','folder',L('実験記録','Records'),'outline',L('実験記録','Records'))+btn('export','download','','sq',L('データ出力','Export'))+btn('lang','globe',L('EN','JP'),'plain',L('English','日本語'));
+ $('close').innerHTML=ico('x');$('close').ariaLabel=L('閉じる','Close');
+ $('foot').innerHTML='<span>BOLT LAB 3D &nbsp; v1.0 OFFLINE &nbsp; / &nbsp; '+L('教育用簡易モデルです。実機の締付条件や安全性の判定には使用できません。','Teaching model only. Do not use for installation values or safety decisions.')+'</span>'+'<div class="btns">'+btn('offlineHelp','book',L('使い方','Help'),'plain')+btn('math','info',L('計算式と前提','Equations & scope'),'plain')+'</div>';
+ document.documentElement.lang=L('ja','en')
+}
+function toolbar(){
+ if($('explain'))$('explain').textContent=forceArrows?L('中央の矢印はボルトの引張、左右は板に働く圧縮を示します。矢印の大きさは模式的に変化します。','Center arrows show bolt tension. Outer arrows show plate compression. Arrow sizes are illustrative.'):note();
+ $('spec').innerHTML=ico('box')+modes(true)[C.mode]+'<span class="tag">M'+C.d+' × '+series.p+'</span>';
+ $('views').innerHTML=choices('view',[['solid',L('通常','Solid'),'box'],['cut',L('断面','Cut'),'cut'],['glass',L('透過','X-ray'),'glass'],['explode',L('分解','Explode'),'layers']],viewMode);
+ $('tools').innerHTML='<div class="toolset">'+btn('play',playing?'pause':'play','','miniPlay',L('再生 / 停止','Start / pause'))+btn('force','force','',forceArrows?'on':'',L('軸力を断面で表示','Show force arrows'),'aria-pressed="'+forceArrows+'"')+btn('labels','tag','',labels&&!forceArrows?'on':'',L('部品名の表示切替','Toggle labels'),'aria-pressed="'+(labels&&!forceArrows)+'"')+'</div><div class="toolset">'+btn('zoomout','minus','','',L('縮小','Zoom out'))+btn('zoomin','plus','','',L('拡大','Zoom in'))+'<span class="vsep"></span>'+btn('home','target','','',L('視点リセット','Reset camera'))+'</div><div class="toolset">'+btn('large',large?'collapse':'expand','','',large?L('拡大を終了','Exit fullscreen'):L('全画面表示','Fullscreen'))+'</div>';
+ $('vinfo').innerHTML=ico('mouse')+L('ドラッグで回転 ・ スクロールで拡大','Drag to rotate  ·  Scroll to zoom');
+ $('view').ariaLabel=L('ボルト締結体。ドラッグや矢印キーで回転、ピンチや＋と−で拡大縮小','Bolt assembly. Rotate with drag or arrows. Pinch or use plus and minus to zoom.');
+}
+function controlInputs(){
+ $('setuphead').innerHTML='<div class="line">'+ico('sliders')+'<h2>'+L('実験条件','Test setup')+'</h2></div>'+btn('reset','reset',L('初期化','Reset'),'plain');
+ $('modes').innerHTML=choices('mode',Object.entries(modes()),C.mode);
+ let sub=C.mode==='v'?ranger('A')+ranger('f')+ranger('mu'):C.mode==='s'?ranger('z',C,true)+ranger('h')+ranger('L'):C.mode==='h'?selectField('plate')+ranger('Tp')+ranger('Tb'):two('pitch','plate')+ranger('L')+ranger('ramp');
+ $('inputs').innerHTML='<div class="fieldgroup">'+two('d','grade')+ranger('T',C,true)+ranger('K',C,true)+'</div><div class="fieldgroup break">'+sub+'</div>';
+ $('advlink').innerHTML='<span class="line">'+ico('gear')+L('詳細設定','Advanced settings')+'</span><span class="line"><small id="advsummary"></small>'+ico('more')+'</span>';
+ $('runrow').innerHTML=btn('play','play',L('試験開始','Start test'),'mainbtn')+btn('rewind','rewind','','sq',L('最初に戻す','Rewind'))+'<select id="speed" title="'+L('再生速度','Playback rate')+'" aria-label="'+L('再生速度','Playback rate')+'">'+optionHtml(rateList(C.mode).map(v=>[v,(v>=10000?+(v/1000).toFixed(1)+'k':v)+'×']),speed)+'</select>';
+ $('speed').onchange=()=>speed=+$('speed').value;
+ $('asideInfo').innerHTML='<div class="line"><span class="tint">'+ico('info')+'</span><p class="caption" id="explain"></p></div><div class="btns">'+btn('math','file',L('計算の詳細','Calculations'),'plain')+btn('add','compare',L('比較に追加','Add to comparison'),'outline')+btn('store','save',L('保存','Save'),'outline')+'</div>';
+ listenFields($('inputs'),C,(k)=>{
+  if(k==='d'){C.T=+clamp(Math.round(40*(C.d/10)**3*10)/10,...limits(C).T.slice(0,2)).toFixed(1);if(C.d>6)C.T=Math.round(C.T);controlInputs()}
+  stop();pos=phase=0;series=model(C);updateAll(true)
+ });
+}
+function listenFields(root,c,action){
+ for(let el of all('[data-field]',root)){
+ let k=el.dataset.field;
+ function change(){
+  if(el.tagName==='SELECT'){c[k]=k==='d'?+el.value:el.value}
+  else{
+   if(el.value!=='')c[k]=clean({...c,[k]:+el.value})[k];
+   let r=el.closest('.rang'),slider=r.querySelector('[type=range]'),input=r.querySelector('[type=number]');
+   slider.value=c[k];slider.style.setProperty('--v',100*(c[k]-Number(slider.min))/(slider.max-slider.min)+'%');input.value=c[k].toFixed(k==='f'?1:el.step.split('.')[1]?.length||0)
+  }
+  action(k)
+ }
+ if(el.type==='range')el.oninput=change;else el.onchange=change;
+ if(el.type==='number'){el.onkeydown=e=>{if(e.key==='Enter')el.blur()};el.onfocus=()=>el.select()}
+ }}
+let draft;
+function advanced(){
+ stop();draft={...C};
+ let base=(C.mode==='t'?'':C.mode==='h'?selectField('pitch',draft):two('pitch','plate',draft))+(C.mode==='v'||C.mode==='h'?ranger('L',draft,true):'');
+ let extra=C.mode==='v'?ranger('N',draft,true)+ranger('kx',draft)+ranger('beta',draft)+'<p class="tip">'+L('横剛性と減衰係数は動きの違いを観察するための仮定値です。周波数は経過時間の換算だけに使います。','Lateral stiffness and loss are assumed. Frequency only converts cycle count to elapsed time.')+'</p>':C.mode==='h'?ranger('cycles',draft,true):'';
+ modal(L('詳細設定','Advanced settings'),base+extra+'<div class="break col"><h3>'+L('トルク係数の比較例','Example nut factors')+'</h3><div class="btns">'+[.12,.16,.2,.25,.3].map(v=>btn('factor-'+v,'','K '+v.toFixed(2),'outline'+(draft.K===v?' tint':''))).join('')+'</div><p class="tip">'+L('同じ締付トルクで摩擦状態だけを変える仮想例です。実際の潤滑状態から K を一意に決めることはできません。','Use these to compare different friction conditions. Lubrication alone does not establish the actual value of K.')+'</p></div>'+ranger('K',draft)+ranger('T',draft),btn('close','',L('キャンセル','Cancel'),'plain')+btn('apply','check',L('反映する','Apply'),'mainbtn'));
+ listenFields($('db'),draft,k=>{if(k==='K')all('[data-a^=factor-]',$('db')).forEach(b=>b.classList.toggle('tint',+b.dataset.a.split('-')[1]===draft.K))})
+}
+function updateAll(fast=false){
+ toolbar();$('advsummary').textContent={v:fmt(C.N,0)+' '+xunit('v'),s:mat(C.plate),h:C.cycles+' '+xunit('h'),t:'K '+C.K.toFixed(2)}[C.mode];
+ $('plothead').innerHTML='<div class="line"><span><i class="sw"></i>'+L('軸力','Preload')+' (kN)</span><span><i class="sw dash"></i>'+L('教育用試算','Model')+'</span></div><span class="tiny">'+L('グラフをタップして移動','Select a point to seek')+'</span><div class="line"><span class="status" id="state"></span>'+btn('end','fast','', 'plain',L('試験終了時点へ','Jump to end'))+'</div>';
+ $('plot').ariaLabel=L('軸力推移。左右キーで再生位置を移動','Preload curve. Seek with the left and right keys.');
+ $('warning').hidden=!series.invalid&&!(C.mode!=='t'&&series.min<.0001);
+ $('warning').innerHTML=ico('alert')+(series.invalid?L('軸応力が強度区分の公称降伏応力の目安に達します。以降は弾性式の適用範囲外です。','Nominal yield reference reached. The elastic model is out of range.'):L('軸力がほぼゼロになる区間があります。接合面が離れた後の挙動は計算していません。','Preload approaches zero. Separation behavior is outside this model.'));
+ const defs=[['wave',C.mode==='t'?L('軸力','Preload'):L('残存軸力','Preload'),'kN'],['gauge',C.mode==='t'?L('目標到達率','Target'):L('軸力維持率','Retention'),'%'],C.mode==='h'?['gauge',L('板温度','Plate'),'°C']:C.mode==='t'?['bolt',L('ボルト伸び','Elongation'),'µm']:['angle',L('戻り回転角','Rotation'),'°'],['timer',xname(C.mode),xunit(C.mode)]];
+ $('stats').innerHTML=defs.map(([i,n,u],k)=>'<div class="stat"><span>'+ico(i)+n+'</span><b id="stat'+k+'"></b><small>'+u+'</small></div>').join('');
+ updateButtons();updateLive(fast)
+}
+function updateButtons(){
+ let b=$('runrow').querySelector('[data-a=play]');
+ b.innerHTML=ico(playing?'pause':'play')+'<span>'+(playing?L('一時停止','Pause'):pos===1?L('再試験','Replay'):pos?L('再開','Resume'):L('試験開始','Start test'))+'</span>';
+ $('state').style.color=series.invalid?'var(--warm)':'';$('state').innerHTML='<i class="dot"></i>'+(series.invalid?L('弾性範囲外','Beyond yield'):statusText());$('explain').textContent=forceArrows?L('中央の矢印はボルトの引張、左右は板に働く圧縮を示します。矢印の大きさは模式的に変化します。','The center arrows show tension in the bolt. The outer arrows show compression in the plates. Arrow sizes are illustrative.'):note();
+ let mini=$('tools').querySelector('.miniPlay');if(mini)mini.innerHTML=ico(playing?'pause':'play')
+}
+function updateLive(fast=false){
+ let m=series.at(pos);
+ $('stat0').textContent=fnum(m.F);$('stat0').style.color=m.F>=series.fy?'var(--warm)':'';
+ $('stat1').textContent=m.pct>=10000?fmt(m.pct/1000,1)+'k':fmt(m.pct,m.pct>=1000?0:1);
+ $('stat2').textContent=C.mode==='h'?fmt(m.temp,1):C.mode==='t'?fmt(m.stretch*1000,1):fmt(m.phi,2);
+ $('stat3').textContent=C.mode==='v'?(m.x>=100000?(m.x/1000).toFixed(0)+'k':fmt(floor(m.x),0)):fmt(m.x,1);
+ $('explain').textContent=forceArrows?L('中央の矢印はボルトの引張、左右は板に働く圧縮を示します。矢印の大きさは模式的に変化します。','The center arrows show tension in the bolt. The outer arrows show compression in the plates. Arrow sizes are illustrative.'):note();
+ chart($('plot'),[series],pos);refresh(fast)
+}
+function stop(){if(playing){playing=false;cancelAnimationFrame(frame);updateButtons();refresh()}}
+function seek(q){stop();pos=clamp(q,0,1);phase=0;updateButtons();updateLive(true)}
+function initLab(c,q=0,rate=false){
+ stop();C=clean(c);series=model(C);pos=clamp(q,0,1);phase=0;if(!rate||!rateList(C.mode).includes(speed))speed=defaultRate(C);
+ controlInputs();updateAll()
+}
+function togglePlay(){
+ if(playing){stop();return}
+ if(pos===1)pos=0;
+ if(window.innerWidth<=805&&!large&&$('scene').getBoundingClientRect().top<-24)$('scene').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+ playing=true;lastTime=performance.now();updateButtons();frame=requestAnimationFrame(tick)
+}
+function tick(t){
+ if(!playing)return;
+ let dt=max(0,min(.24,(t-lastTime)/1000));
+ if(dt<.025){frame=requestAnimationFrame(tick);return}
+ lastTime=t;pos=min(1,pos+dt*speed/series.secs);phase+=TAU*min(C.f*speed,1.6)*dt;
+ if(pos>=1){phase=0;playing=false;updateButtons();updateLive();return}
+ updateLive(true);frame=requestAnimationFrame(tick)
+}
+function plotEvents(canvas,fn){
+ function pointer(ev){let a=canvas.getBoundingClientRect();fn(clamp((ev.clientX-a.left-plotBounds[0])/plotBounds[1],0,1))}
+ canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);pointer(e)};
+ canvas.onpointermove=e=>{if(canvas.hasPointerCapture(e.pointerId))pointer(e)};
+ canvas.onkeydown=e=>{let p=page==='lab'?pos:compareQ,q={ArrowLeft:p-.01,ArrowRight:p+.01,Home:0,End:1}[e.key];if(q!=null){e.preventDefault();fn(clamp(q,0,1))}}
+}
+plotEvents($('plot'),seek);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+
+
+const panelTitle=(h,p,buttons='')=>'<div class="sectionhead"><div><h1>'+h+'</h1><p class="caption">'+p+'</p></div><div class="btns">'+buttons+'</div></div>';
+const tagged=(s,cls='tag')=>'<span class="'+cls+'">'+s+'</span>';
+const saveSets=()=>put('sets',sets);
+function includeSet(c,go=true){
+ if(sets.some(x=>JSON.stringify(c)===JSON.stringify(x))){closeDialog();if(go)navigate('compare');toast(L('この条件は追加済みです','Condition already added'));return}
+ if(sets.length>=4){
+  modal(L('入れ替える条件を選択','Replace a condition'),sets.map((v,i)=>btn('replace-'+i,'',String.fromCharCode(i+65)+'　'+summary(v),'choice')).join(''),btn('close','',L('キャンセル','Cancel'),'outline'));replaceCandidate={...c};return
+ }
+ sets.push({...c});saveSets();closeDialog();if(go)navigate('compare');toast(L('条件を比較に追加しました','Added to comparison'))
+}
+let replaceCandidate,compSeries=[];
+function comparePreset(type){
+ const base={...init};
+ if(type==='pair')return [{...base},{...base,mode:'s',z:25}];
+ if(type==='K')return [.15,.2,.25,.3].map(K=>({...base,mode:'t',K}));
+ if(type==='A')return [.15,.3,.4,.6].map(A=>({...base,A}));
+ if(type==='B')return [.0035,.0015,.0007,0].map(beta=>({...base,beta}));
+ if(type==='H')return ['steel','al','sus','ti'].map(plate=>({...base,mode:'h',plate}));
+ return []
+}
+function compareReplace(id){
+ let arr=comparePreset(id);if(!arr.length)return;
+ sets=arr;compareQ=1;saveSets();closeDialog();comparison()
+}
+function comparison(){
+ const list=sets.length?sets:comparePreset('pair');compSeries=list.map(model);
+ let content=panelTitle(L('条件比較','Compare conditions'),L('最大4条件を同じ進行率で比較。グラフをタップすると数値も移動します。','Compare up to four tests at the same progress. Select a point to inspect it.'),btn('addnow','plus',L('現在の条件','Current setup'),'outline')+btn('export','download',L('出力','Export'),'outline'));
+ content+='<div class="card block col"><div class="flex"><span class="tiny">'+L('比較例','Examples')+'</span><div class="tabstrip">'+[['pair',L('横振動とへたり','Vibration vs. settling')],['A',L('変位振幅','Amplitude')],['K',L('トルク係数','Nut factor')],['H',L('熱膨張差','Thermal mismatch')],['B',L('回転抑制の仮定','Assumed restraint')]].map(([id,t])=>btn('preset-'+id,'',t)).join('')+'</div></div>';
+ content+='<div class="row flex"><div class="legend">'+list.map((c,i)=>'<span><i class="dot" style="color:'+colors[i]+'"></i>'+String.fromCharCode(65+i)+'　'+modes()[c.mode]+'</span>').join('')+'</div><div class="seg">'+choices('metric',[['F',L('軸力','Load')+' (kN)'],['P',L('維持率','Ratio')+' (%)']],chartPercent?'P':'F')+'</div></div><div class="plot wideplot"><canvas id="comparePlot" tabindex="0" aria-label="'+L('試験進行率と軸力の比較','Progress versus preload')+'"></canvas></div><div class="row flex"><div class="line"><strong id="compPct"></strong>'+btn('last','fast',L('終了時へ','End'),'plain')+'</div><span class="tiny">'+L('横軸は各試験の進行率。時間・回数の絶対値は個別に表示。','Horizontal axis shows relative progress. See each panel for time or count.')+'</span></div></div>';
+ content+='<div class="grid2">'+list.map((c,i)=>'<div class="card item"><div class="row"><h3 style="color:'+colors[i]+'">'+String.fromCharCode(i+65)+'　'+modes(true)[c.mode]+'</h3><div class="line">'+btn('openSet-'+i,'flask',L('実験室で開く','Open in lab'),'plain')+(sets.length?btn('drop-'+i,'x','','plain',L('比較から外す','Remove')):'')+'</div></div><p>'+summary(c)+'<br>'+settingsLine(c)+'</p><small>'+mat(c.plate)+' · '+c.L+' mm · '+L('強度','Class')+' '+c.grade+(c.mode==='v'?' · kₓ '+c.kx+' kN/mm · β '+c.beta:'')+'</small><div class="break col" id="cp'+i+'"></div>'+(compSeries[i].invalid?'<span class="danger">'+L('降伏目安を超える条件','Yield reference reached')+'</span>':'')+'</div>').join('')+'</div>';
+ content+='<div class="row flex"><span class="tip">'+(sets.length?L('仮定値での比較です。製品性能の順位や実機の寿命を示すものではありません。','These calculations do not rank products or predict service life.'):L('比較例を表示中。実験室から自分の条件を追加できます。','Sample pair shown. Add your own setups from the lab.'))+'</span>'+(sets.length?btn('clearsets','reset',L('比較をクリア','Clear comparison'),'plain'):'')+'</div>';
+ $('other').className='col';$('other').innerHTML=content;plotEvents($('comparePlot'),q=>{compareQ=q;showComparison()});showComparison()
+}
+function showComparison(){
+ if(!$('comparePlot'))return;
+ chart($('comparePlot'),compSeries,compareQ,true,chartPercent);
+ $('compPct').textContent=L('進行率 ','Progress ')+fmt(compareQ*100,1)+'%';
+ compSeries.forEach((s,i)=>{
+ let m=s.at(compareQ),c=s.c;
+ $('cp'+i).innerHTML='<div class="row flex"><strong style="color:'+colors[i]+';font-size:1.35rem">'+fnum(m.F)+' kN</strong><strong>'+fmt(m.pct,1)+' %</strong><span>'+fmt(m.phi,2)+'°</span><span class="tiny">'+fmt(m.x,c.mode==='v'?0:1)+' '+xunit(c.mode)+'</span></div><div class="bar"><i style="width:'+clamp(m.pct,0,100)+'%;background:'+colors[i]+'"></i></div><small>'+L('最低軸力 ','Min ')+fnum(s.min)+' kN　/　'+L('最高軸力 ','Max ')+fnum(s.max)+' kN</small>'
+ })
+}
+function recordsDialog(){
+ stop();
+ let html='<div class="row flex">'+btn('store','save',L('今の実験を保存','Save current test'),'mainbtn')+btn('import','upload',L('JSON読込','Import JSON'),'outline')+'</div><p class="tip">'+L('記録はこのブラウザに保存します。オフラインでの移動やバックアップにはJSONを使ってください。','Stored in this browser. Export JSON to back up or transfer your experiments.')+'</p>';
+ if(!records.length)html+='<div class="listrow"><p>'+L('保存した実験はここに並びます。','Saved tests will appear here.')+'</p></div>';
+ records.forEach((r,i)=>html+='<div class="listrow"><div class="row"><h3>'+safe(r.name)+'</h3>'+btn('delete-'+i,'trash','','plain',L('記録を削除','Delete record'))+'</div><small>'+new Date(r.time).toLocaleString(en?'en-US':'ja-JP')+' · '+fmt(r.q*100,0)+'%</small><div class="caption">'+summary(r.c)+'<br>'+settingsLine(r.c)+'</div><div class="btns">'+btn('recJson-'+i,'download','JSON','plain')+btn('recSet-'+i,'compare',L('比較','Compare'),'outline')+btn('rec-'+i,'folder',L('復元','Restore'),'outline')+'</div></div>');
+ modal(L('実験記録','Records'),html,btn('close','',L('閉じる','Close'),'outline'))
+}
+function storeDialog(){
+ stop();let title=modes(true)[C.mode]+' M'+C.d+' · '+(records.length+1);
+ modal(L('実験を保存','Save test'),'<p class="caption">'+summary(C)+'<br>'+settingsLine(C)+'</p><label class="sel">'+L('記録名','Name')+'<input id="saveName" class="field" maxlength="56" value="'+title+'"></label><p class="tip">'+L('条件と現在の再生位置を保存します。','Save parameters and current position.')+'</p>',btn('close','',L('キャンセル','Cancel'),'plain')+btn('commit','save',L('保存する','Save'),'mainbtn'));
+ $('saveName').onkeydown=e=>{if(e.key==='Enter')saveRecord()}
+}
+function saveRecord(){
+ let name=$('saveName').value.trim()||modes(true)[C.mode];
+ let r={name,time:Date.now(),q:pos,c:{...C}};records.unshift(r);
+ if(put('records',records)){closeDialog();toast(L('実験記録に保存しました','Test saved'))}else{modal(L('一時保存しました','Saved for this session'),'<p>'+L('ブラウザ保存が無効です。JSONに書き出すと次回も復元できます。','Browser storage is disabled. Export JSON to keep this test.')+'</p>',btn('recJson-0','download','JSON','mainbtn'))}
+}
+function download(blob,name){
+ const a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000)
+}
+function jsonFile(r){
+ download(new Blob([JSON.stringify({app:'BOLT LAB 3D',v:1,record:r},null,2)],{type:'application/json'}),'BOLT-LAB-M'+r.c.d+'-'+r.c.mode+'.json')
+}
+$('import').onchange=async()=>{
+ let f=$('import').files[0];if(!f)return;
+ try{if(f.size>65536)throw Error();let o=JSON.parse(await f.text());if(o.app!=='BOLT LAB 3D'||o.v!==1||!o.record?.c)throw Error();let r=o.record;
+ loadCase(clean(r.c),clamp(+r.q||0,0,1));toast(L('実験条件を復元しました','Test restored'))
+ }catch{modal(L('読み込めません','Import failed'),'<p>'+L('本アプリが出力した実験条件のJSONを選んでください。','Select a JSON test exported from this app.')+'</p>',btn('import','upload',L('再選択','Choose again'),'outline'))}
+ $('import').value=''
+};
+function exportDialog(){
+ stop();const cmp=page==='compare';
+ modal(L('データ出力','Export'),'<p class="tip">'+(cmp?L('比較中の全条件をまとめて出力します。','Export all comparison series.'):summary(C))+'</p>'+btn('csv','file',L('全区間の計算結果をCSVで保存','Full model curves · CSV'),'choice')+btn('png','camera',L('グラフと条件を画像で保存','Chart and conditions · PNG'),'choice')+(!cmp?btn('json','save',L('現在の条件と再生位置を保存','Current setup and position · JSON'),'choice')+btn('import','upload',L('保存した条件を読み込む','Restore setup · JSON'),'choice'):'')+'<p class="tip">'+L('出力値は教育用の試算です。CSVには試験ごとに401点を等間隔で記録します。','Educational estimates only. CSV includes 401 evenly spaced samples per test.')+'</p>',btn('close','',L('閉じる','Close'),'outline'))
+}
+function csvText(list){
+ let header='scenario,mode,progress_pct,elapsed_s,cycles,preload_kN,ratio_pct,reverse_deg,settlement_um,thermal_delta_um,elongation_um,stress_MPa,applied_torque_Nm,plate_temp_C,elastic_reference_exceeded,d_mm,pitch_mm,grade,target_torque_Nm,K,grip_mm,plate,amplitude_mm,frequency_Hz,mu,cycles_target,kx_kN_per_mm,beta_per_cycle,settlement_target_um,hours,target_plate_C,target_bolt_C,heat_cycles,ramp_s,model';
+ let out=[header];list.forEach((s,i)=>{let c=s.c;for(let m of s.data){
+ const a=[String.fromCharCode(65+i),c.mode,m.q*100,s.secs*m.q,['h','v'].includes(c.mode)?m.x:'',m.F,m.pct,m.phi,m.z,m.therm*1000,m.stretch*1000,m.stress,c.mode==='t'?c.T*m.q:'',c.mode==='h'?m.temp:'',m.F>=s.fy?1:0,c.d,s.p,c.grade,c.T,c.K,c.L,c.plate,c.A,c.f,c.mu,c.N,c.kx,c.beta,c.z,c.h,c.Tp,c.Tb,c.cycles,c.ramp,'BOLT_LAB_1.0_educational'];
+ out.push(a.map(x=>typeof x==='number'?+x.toFixed(7):x).join(','))
+ }});
+ return '\uFEFF'+out.join('\r\n')
+}
+function report(list,cmp){
+ let cv=document.createElement('canvas'),q=cmp?compareQ:pos;cv.width=1440;cv.height=cmp?670+132*list.length:940;
+ let g=cv.getContext('2d');g.fillStyle='#0b131e';g.fillRect(0,0,cv.width,cv.height);
+ function label(txt,x,y,col='#e2eaf4',size=25,strong=500,width=1330){g.fillStyle=col;g.font=strong+' '+size+'px '+fontJP;g.fillText(txt,x,y,width)}
+ label('BOLT LAB 3D',52,70,colors[0],38,700);label(cmp?L('条件比較','Comparison'):modes(true)[C.mode],370,70,'white',35,700);
+ label((cmp&&chartPercent?L('維持率 (%)','Ratio (%)'):L('軸力 (kN)','Preload (kN)'))+'  /  '+(cmp?L('試験進行率 (%)','Test progress (%)'):xname(C.mode)+' ('+xunit(C.mode)+')')+'      '+L('表示位置 ','Progress ')+fmt(q*100,1)+'%',52,122);
+ let graph=document.createElement('canvas');graph.width=1330;graph.height=375;chart(graph,list,q,cmp,cmp&&chartPercent,true);g.drawImage(graph,50,155);
+ list.forEach((s,i)=>{
+  let y=595+i*132,m=s.at(q),c=s.c,x=cmp?52:510;
+  if(!cmp){let src=$('view');let w=410,h=245,sc=min(w/src.width,h/src.height);g.fillStyle='#101c29';g.fillRect(50,562,w,h);g.drawImage(src,50+(w-src.width*sc)/2,562+(h-src.height*sc)/2,src.width*sc,src.height*sc)}
+  label(String.fromCharCode(65+i)+'   '+summary(c)+'   ·  '+c.grade,x,y,colors[i],27,650,1380-x);
+  label(settingsLine(c)+'   /   '+mat(c.plate)+'   '+c.L+' mm'+(c.mode==='v'?'    β '+c.beta+'    kₓ '+c.kx:''),x,y+39,'#adbdcc',23,500,1380-x);
+  label(fnum(m.F)+' kN     '+fmt(m.pct,1)+' %      '+fmt(m.phi,2)+'°      '+fmt(m.x,1)+' '+xunit(c.mode)+(s.invalid?'     '+L('弾性範囲外','Out of elastic range'):''),x,y+83,'white',28,650,1380-x)
+ });
+ label(L('教育用の仮想試験です。実測値や実機の設計値としては使用できません。','Simulated teaching data. Do not use as measured or design values.'),52,cv.height-44,'#adbdd0',22);
+ cv.toBlob(b=>{if(b)download(b,'BOLT-LAB-'+(cmp?'comparison':'test')+'.png')},'image/png')
+}
+
+
+const table=(head,rows)=>'<div class="tablebox"><table><thead><tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+function formula(c=C,s=series,q=pos){
+ const m=s.at(q);
+ const eq=(h,eq,t)=>'<h3>'+h+'</h3><div class="code">'+eq+'</div><p>'+t+'</p>';
+ const mr=material[c.plate],unit=' kN/mm';
+ let text='<div class="copy"><div class="flex">'+tagged(L('教育用モデル','Teaching model'),'chip')+tagged(L('実測データなし','No measured data'))+'</div>';
+ text+='<p>'+L('グラフの破線は全区間の試算、実線は再生済みの区間です。いずれも仮想試験です。','The dashed line is the full calculation. The solid line shows playback progress. Both are simulated.')+'</p>';
+ text+=table([L('今の条件','Setup'),summary(c)],[
+ [L('設定時軸力 F₀','Target F₀'),fnum(s.f0)+' kN'],[L('再生位置の軸力','Current preload'),fnum(m.F)+' kN'],[L('ボルト伸び','Bolt elongation'),fmt(m.stretch*1000,2)+' µm'],[L('有効断面積','Stress area'),fmt(s.as,2)+' mm²'],[L('軸応力 / 公称降伏目安','Stress / nominal yield'),fmt(m.stress,1)+' / '+yieldRef[c.grade]+' MPa'],[L('等価ばね定数','Equivalent stiffness'),fmt(s.ke,1)+unit],[L('試験の経過時間','Simulated time'),fmt(s.secs*q,1)+' s'],...(c.mode==='v'?[[L('初期横力 / 摩擦の目安','Initial shear / friction'),fmt(c.kx*c.A,2)+' / '+fmt(c.mu*s.f0,2)+' kN'],[L('仮想すべり振幅','Assumed slip'),fmt(m.slip,3)+' mm']]:c.mode==='s'?[[L('沈み込み','Settlement'),fmt(m.z,2)+' µm']]:c.mode==='h'?[[L('熱膨張差','Thermal mismatch'),fmt(1000*m.therm,2)+' µm']]:[[L('トルク','Torque'),fmt(q*c.T,2)+' N·m']])]);
+ if(s.invalid)text+='<p class="warntext">'+L('公称降伏の目安に達する領域があるため、弾性計算の適用範囲を超えます。','Part of this test exceeds the elastic reference.')+'</p>';
+ text+=eq(L('締付けと軸力','Torque and preload'),'F₀ = T / (K d) = '+c.T+' / ('+c.K+' × '+c.d+') = '+fnum(s.f0)+' kN',L('T は N·m、呼び径 d は mm。K はねじ面と座面などの摩擦を含むトルク係数。板同士の摩擦係数 μ と区別します。締付け試験では T を時間に比例して増やします。','T in N·m, d in mm. K includes thread and bearing friction. Joint friction μ acts between plates. The torque test ramps T linearly.'));
+ text+=eq(L('弾性変形の近似','Elastic approximation'),'Aₛ ≈ π(d − 0.9382p)² / 4<br>kᵦ = 205 Aₛ / (L + 0.5d) = '+fmt(s.kb,1)+unit+'<br>kₚ = Eₚ π[(2.2d)² − (1.1d)²] / (4L) = '+fmt(s.kp,1)+unit+'<br>k = kᵦ kₚ / (kᵦ + kₚ)<br>δᵦ = F / kᵦ　 σ = 1000 F / Aₛ',L('p はピッチ、L は締付長さ（mm）。鋼ボルトと板を直列ばねとみなし、板の有効径とボルトの有効長を仮定します。板は'+mat(c.plate)+'、Eₚ は '+mr[0]+' GPa。強度区分は公称降伏目安の表示だけに使用します。','p is pitch and L grip length in mm. The steel bolt and plate are springs in series, with assumed effective length and plate area. Plate E = '+mr[0]+' GPa. The property class sets only the nominal yield reference.'));
+ if(c.mode==='v')text+=eq(L('横振動による回転緩みの仮説','Illustrative transverse loss law'),'r = max(0, 1 − μF₀ / (kₓA))<br>F(n) = F₀ exp{−βr[n − 150(1 − exp(−n/150))]}<br>θ = 360(F₀ − F) / (k × p)',L('n は振動回数、A は片振幅。A＝0 では r＝0。kₓ と β、立ち上がりの150回は説明用に置いた値です。初期の横力が閾値を超えると軸力が減る曲線を仮定し、ねじのリードから戻り角を換算します。周波数 f は時間 n/f にのみ使います。ユンカー試験の実測曲線や寿命予測には使えません。','n is cycle count and A is peak amplitude. Set r=0 for zero motion. The stiffness, β and 150-cycle transition are illustrative. Preload loss starts above an assumed initial threshold. Angle follows pitch. Frequency sets only n/f. This is not calibrated to a Junker test.'));
+ if(c.mode==='s')text+=eq(L('接触面の沈み込み','Settlement'),'z(q) = zₘₐₓ (1 − exp(−5q)) / (1 − exp(−5))<br>F = max(0, F₀ − k z / 1000)',L('q は観察時間に対する進行率（0〜1）。最終沈み込み量 zₘₐₓ（µm）を入力し、初期ほど変化が速い曲線を仮定します。戻り角はゼロです。','q is fractional progress. Final settlement in µm is prescribed. The assumed rate is initially high. There is no nut rotation.'));
+ if(c.mode==='h')text+=eq(L('熱膨張差','Thermal mismatch'),'ΔL = L (αₚ ΔTₚ − αᵦ ΔTᵦ)<br>F = max(0, F₀ + k ΔL)',L('初期温度20 °C。線膨張係数は板 '+mr[1]+'、ボルト 12（×10⁻⁶/K）。各温度は60秒で設定値まで往復する余弦波。物性は一定で、塑性やクリープを含まない可逆変化です。','Reference 20 °C. Plate and bolt expansion coefficients are '+mr[1]+' and 12 µm/(m·K). Each 60 s cosine cycle reaches the target then returns. No plasticity or creep.'));
+ text+='<p class="tip">'+L('3D形状は観察用の模式図です。直径や長さの比率、すべり、伸縮は見やすく調整しています。降伏後の挙動、疲労寿命、ねじ面の局所応力、接触が失われた後の動きは対象外です。','The schematic adjusts proportions, slip and deformation for visibility. It excludes plasticity, fatigue life, local thread stress and post-separation motion.')+'</p></div>';return text
+}
+function mathDialog(){
+ stop();modal(L('計算式と前提','Equations & scope'),formula(),btn('refs','book',L('参考資料','References'),'outline')+btn('close','check',L('閉じる','Close'),'mainbtn'))
+}
+function sourceList(){
+ const links=[
+ ['東京都立産業技術研究センター','ネジの評価試験','Fastener testing','https://www.iri-tokyo.jp/tiri-news/gijutsu-2025-07-06/'],
+ ['KTC','ねじ締結の仕組み','Fastening basics','https://ktc.jp/torque/whatistorque/'],
+ ['東京衡機エンジニアリング','ねじのゆるみについて','Rotational and non-rotational loosening','https://tk-e.jp/story/slack/'],
+ ['日本機械学会','ボルト締結体の締付けおよびゆるみ機構の三次元有限要素法解析','Three-dimensional FEM analysis of tightening and loosening','https://www.jstage.jst.go.jp/article/kikaia1979/71/702/71_702_204/_article/-char/ja/'],
+ ['東日製作所','トルクハンドブック・ねじの寸法','Thread dimensions','https://www.tohnichi.co.jp/download_services/download?category=download&fid=36&filetype=1&search=%3Fcategory%3D9%26item%3D&subid=11'],
+ ['バルカー','フランジの締付け方法と軸力','Flange tightening and load interaction','https://www.valqua.co.jp/wp-content/uploads/pdf/technical/38j/vtn038-03.pdf'],
+ ['NASA','ねじ締結体の予荷重と熱変形','Preload and thermal deformation','https://ntrs.nasa.gov/api/citations/19960012183/downloads/19960012183.pdf']];
+ return '<div class="copy"><p>'+L('原理と実験方法を詳しく調べるための資料です。リンク先の閲覧には通信が必要です。アプリの減衰係数や表示例は独自の仮定です。','Reference reading on the underlying principles and tests. Links require a connection. The illustrative loss law and example values are original assumptions.')+'</p>'+links.map(([n,j,e,url])=>'<p><strong>'+n+'</strong><br><a target="_blank" rel="noopener noreferrer" href="'+safe(url)+'">'+L(j,e)+'</a></p>').join('')+'</div>'
+}
+const lockJP=[
+ ['通常ナット','座面とねじ面の摩擦','横すべりと戻り回転を観察する比較の基準。'],['平座金','荷重の分散','座面の沈み込みと回転による緩みを分けて考える。'],['ばね座金','ばねの復元力','締結後のたわみ余裕に注目。横すべりに対する効果は条件で変わる。'],['ダブルナット','ナット同士の拘束','締結の仕方でねじ山同士の当たり方が変わる。'],['樹脂リング付きナット','樹脂とねじの干渉','回転に抵抗を与える。温度や繰り返し使用の影響に注意。'],['金属製ロックナット','金属部の弾性変形','回転抵抗を生じる。締付トルクのすべてが軸力生成に使われるわけではない。'],['偏心式ナット','偏心した面のくさび作用','上・下ナット間の荷重伝達が観察点。'],['くさび式座金','カム面の乗り上げ','戻ろうとすると座金の厚さが増す仕組み。外面の固定状態も影響する。'],['ねじロック剤','ねじ面の接着','硬化条件、表面状態、温度と分解性が関係する。'],['割りピン','回転範囲を機械的に制限','脱落を抑えても、へたりによる軸力低下は起こり得る。'],['ワイヤーロック','ワイヤーによる回転拘束','脱落の防止と軸力の維持は別々に評価する。'],['フランジナット','座面積の拡大','座面形状が変わると面圧やトルク係数も変わり得る。']];
+const lockEN=[
+ ['Plain nut','Thread and seat friction','Baseline for observing transverse slip.'],['Flat washer','Load spreading','Separate indentation from rotation.'],['Split washer','Spring recovery','Look at available travel and transverse slip.'],['Jam nuts','Opposing thread loads','Assembly affects thread contact.'],['Nylon insert','Interference','Temperature and reuse can affect drag.'],['Metal locknut','Elastic deformation','Running torque consumes part of the input.'],['Eccentric nuts','Wedging','Observe load transfer between the nuts.'],['Wedge washers','Cam action','Cam rise can resist back-off if the outer faces hold.'],['Adhesive','Cured bond','Cure, temperature and finish affect performance.'],['Cotter pin','Mechanical stop','Limited rotation still allows settlement.'],['Lock wire','Mechanical restraint','Retention and preload are separate objectives.'],['Flanged nut','Bearing area','Surface pressure and nut factor may change.']];
+function guide(){
+ let content=panelTitle(L('技術図鑑','Technical guide'),L('身近な締結部を、力の流れと観察のポイントから読み解きます。','Explore the load path and learn how to interpret a joint.'))+'<div class="tabstrip">'+choices('guide',[L('締結の基礎','Basics'),L('緩み止め12種','12 restraints'),L('破損の見方','Failures'),L('計算モデル','Equations'),L('参考資料','Sources'),L('フランジ実験','Flange lab')].map((t,i)=>[i,t]),guidePage)+'</div>';
+ if(guidePage===0){
+ const cards=en?[
+ ['Torque and preload','Turning the nut stretches the bolt and compresses the plates. In the elastic model, bolt extension equals load divided by bolt stiffness. Compare K at the same torque.','t'],
+ ['Transverse vibration','The moving plate shifts across the bolt axis. Relative slip may permit reverse rotation. Watch the orange mark on the nut and washer.','v'],
+ ['Settlement','High points on a surface can flatten. The bolt contracts and loses tension without reverse rotation. A paint mark alone cannot verify preload.','s'],
+ ['Thermal expansion','Equal temperature changes need not produce equal expansion. When the plates grow more than the bolt, tensile preload rises in the elastic model.','h']]:[
+ ['ボルトが伸びると、なぜ締まる？','ナットを回すとボルトは引き伸ばされ、板は圧縮されます。伸びたボルトが元に戻ろうとする力が板を挟みます。締付トルクを固定し、Kだけを変えてみましょう。','t'],
+ ['横振動でマークがずれる','ボルトの軸と直角に板を繰り返し動かします。接触面のすべりに伴って戻り回転が起こり得ます。ナットと座金にまたがるオレンジの線を追ってください。','v'],
+ ['回転ゼロでも軸力は下がる','座面の微小な凹凸がつぶれると、締結部の厚みが減り、ボルトの伸びが小さくなります。合いマークの一致だけでは軸力を確認できません。','s'],
+ ['温度が同じでも、伸びは違う','ボルトより板の熱膨張が大きければ、弾性モデルでは軸力が上がります。板とボルトの温度をそろえ、板だけを鋼からアルミに変えて比べましょう。','h']];
+ content+='<div class="grid2">'+cards.map(([h,t,k])=>'<div class="card item"><h2>'+h+'</h2><p>'+t+'</p><div>'+btn('lesson-'+k,'flask',modes(true)[k],'outline')+'</div></div>').join('')+'</div><div class="card item"><h3>'+L('材料の仮定値','Assumed properties')+'</h3>'+table([L('板の材質','Plate'),L('縦弾性係数','Modulus')+' (GPa)',L('線膨張係数','Expansion')+' (10⁻⁶/K)'],Object.keys(material).map(k=>[mat(k),...material[k].slice(0,2)]))+'<p>'+L('ボルトは鋼とし、各物性値は一定としています。実物の材種や温度によって値は変わります。','Steel bolt with constant properties. Actual values depend on grade and temperature.')+'</p></div>'
+ }
+ if(guidePage===1)content+='<div class="card item"><p>'+L('回転や脱落を抑えることと、軸力を保つことは別々に確認します。個別製品の性能や採用可否は試験条件とメーカー資料で確認してください。','Evaluate rotation, retention and preload separately. Product performance depends on specific tests and manufacturer data.')+'</p>'+table([L('方式','Type'),L('仕組み','Mechanism'),L('着眼点','Considerations')],en?lockEN:lockJP)+'<div>'+btn('lockdemo','compare',L('仮想の回転抑制を比較','Compare assumed restraint'),'outline')+'</div></div>';
+ if(guidePage===2)content+='<div class="card item"><h2>'+L('観察したら、何を切り分ける？','What evidence would distinguish the causes?')+'</h2>'+table([L('現象','Failure'),L('手がかりと調査項目','Clues and checks')],en?[
+ ['Overload','Check for permanent elongation, local necking and overload history.'],['Shear','Compare the fracture plane to the joint interface and lateral load path.'],['Fatigue','Look for initiation at the first engaged thread or under the head. Check cyclic loading.'],['Thread stripping','Consider engagement length and material pairing.'],['Indentation','Inspect the surface under the washer after unloading.'],['Corrosion','Check remaining cross section, pits and environment.'],['Galling','Check material transfer and abnormal running torque.']]:[
+ ['引張過負荷','永久伸びや局所的なくびれを調べ、過大な荷重や締付けの履歴と照らし合わせる。'],['せん断','破断位置と板の境界を比較し、横荷重がどこを通ったかを調べる。'],['疲労','最初のかみ合いねじ部や首下にき裂の起点があるか調べ、繰り返し荷重の履歴を確認する。'],['ねじ山のせん断','かみ合い長さ、ねじ山の残り方、相手材の強度を調べる。'],['座面陥没','座金の下に残る永久的な圧痕と接触範囲を調べる。'],['腐食','局所的な孔食や断面減少を確認し、周囲の環境と照合する。'],['かじり・焼付き','凝着した金属片や回転抵抗の変化、トルク履歴を調べる。']])+'<p>'+L('一つの外観だけで原因を断定しないこと。破面や荷重履歴、環境を組み合わせて検討します。','Use multiple lines of evidence, including fracture surfaces, loads and environment.')+'</p></div>';
+ if(guidePage===3)content+='<div class="card block">'+formula()+'</div>';
+ if(guidePage===5)content+=flange();
+ if(guidePage===4)content+='<div class="card block">'+sourceList()+'</div>';
+ $('other').className='col';$('other').innerHTML=content
+}
+
+// Fictional diagnostic cases. Each contains evidence, alternatives, and one test to replay.
+const casesJP=[
+ ['消えた軸力','再塗装したモーター架台。締付記録は正常なのに、一晩で軸力が低下した。',['変位計｜戻り角は測定分解能内でゼロ。','断面写真｜座金の直下で塗膜が25 µm薄くなった。','運転履歴｜締付け後から翌朝までモーターは停止していた。'],['横振動による戻り回転','塗膜の圧縮によるへたり','ボルトの熱膨張'],1,'静止中に塗膜が薄くなり、締付長さが減っています。回転を示す証拠はありません。',{mode:'s',z:25}],
+ ['ライン増速の翌日','搬送コンベアのガイドがずれる。生産速度を上げた後に発生した。',['運転記録｜停止中の軸力は変わらない。','変位計｜板の境界で大きな横すべりを検出。','映像｜ナットが座金に対して徐々に戻っている。'],['横すべりを伴う回転緩み','塗膜の圧縮','温度差による可逆変化'],0,'横すべりと戻り回転の両方が記録されています。振幅を小さくした仮想試験と比べましょう。',{mode:'v',A:.55}],
+ ['変わった潤滑状態','同じトルクで締めたポンプの固定ボルト。新品ロットだけ初期軸力が高い。',['材料記録｜寸法と強度区分は共通。','工程履歴｜新品ロットだけねじ面と座面に油が残っている。','締付試験｜実測したトルク係数が0.20から0.15に低下。'],['ボルト径の増加','接合面のへたり','トルク係数の低下'],2,'同じ T と d なら、K が小さいほど初期軸力は高くなります。油の種類だけからKを決めつけず、試験結果を見ます。',{mode:'t',K:.15}],
+ ['加熱中だけ増える力','熱交換器の試験片を加熱すると、鋼ボルトの軸力が上昇。室温に戻ると元に戻った。',['材質記録｜板はアルミ、ボルトは鋼。','温度記録｜板とボルトは同じ温度まで上昇。','寸法測定｜室温で永久変形は認められなかった。'],['ボルトの塑性伸び','板の熱膨張がボルトより大きい','ナットの戻り回転'],1,'アルミ板の自由膨張が鋼ボルトを上回り、弾性範囲ではボルトがさらに引き伸ばされます。',{mode:'h',plate:'al',Tp:120,Tb:120}],
+ ['停止直後の低下','焼成炉の外装支持部。停止直後に軸力が下がり、十分に冷えると回復した。',['熱電対｜板は40 °C、ボルトは一時的に160 °C。','材質記録｜どちらも同じ鋼材。','角度計｜戻り回転は検出されない。'],['ボルトの方が熱で長くなった','板の永久陥没','横振動による回転'],0,'材質が同じでも温度が違えば自由膨張量は変わります。ここではボルト側の膨張が大きく、伸ばされる量が減っています。',{mode:'h',Tp:40,Tb:160}],
+ ['架台に残った丸い跡','アルミ製の治具を外したところ、ナットの下に深い圧痕が見つかった。',['表面観察｜塗装やガスケットは使っていない。','輪郭測定｜荷重を除いた後も座面に35 µmのくぼみ。','映像｜ナットの角度に変化はない。'],['温度による可逆変化','ねじの戻り回転','座面の永久陥没'],2,'永久的な凹みは締付長さを減らします。へたり試験で沈み込み量と軸力低下の関係を調べられます。',{mode:'s',plate:'al',z:35}],
+ ['周波数の落とし穴','同じ変位振幅の仮想試験を、5 Hzと20 Hzで実施。20 Hz側は同じ軸力に早く到達した。',['計数器｜どちらも同じ振動回数で同じ軸力になった。','時計｜20 Hz側の所要時間は4分の1。','計算モデル｜周波数は振動回数を時間に換算する項にだけ入る。'],['周波数に比例して初期軸力が低下','同じ時間に受ける振動回数が多い','材料強度が周波数で変化した'],1,'このモデルの横軸は振動回数です。実機の共振などは含めていません。',{mode:'v',f:20}],
+ ['マークの見落とし','定期点検でナットと座金のマークは一直線。ところが軸力が下がり、締結部が動いた形跡がある。',['撮影記録｜ナットと座金が一緒に回転していた。','基準線｜固定したボルトに対してナットが戻っている。','観察記録｜従来のマークは座金までしか引かれていない。'],['ナットの戻り回転はなかった','軸力は低下していない','座金の共回りで相対回転を見逃した'],2,'何を基準に角度を測るかが重要です。この例では固定ボルト側の基準が手がかりです。実験室の表示では座金を固定して動きを単純化しています。',{mode:'v',A:.45}]
+];
+const casesEN=[
+ ['Missing preload','A newly painted motor base loses preload overnight. Torque records look normal.',['No measurable reverse rotation.','The paint is 25 µm thinner under the washer.','The machine stayed off overnight.'],['Vibration','Paint settlement','Thermal expansion'],'The paint compressed, reducing grip without rotation.'],
+ ['Faster line','A guide shifts after a conveyor speed increase.',['Preload stays constant while stopped.','Lateral slip is measured between plates.','Video confirms gradual nut back-off.'],['Slip and reverse rotation','Paint creep','Thermal mismatch'],'Both slip and rotation were recorded. Try reducing the amplitude.'],
+ ['Changed lubrication','A new lot of pump bolts has higher preload at the same torque.',['Size and grade match.','Only the new lot has residual oil on the thread and seat.','Tests show K changed from 0.20 to 0.15.'],['Larger size','Settlement','Lower nut factor'],'For the same T and d, a lower measured K increases preload.'],
+ ['Rising force','A heat exchanger coupon gains preload on heating. The change reverses on cooling.',['Aluminum plates with steel bolt.','Both parts heat equally.','No permanent deformation.'],['Plastic stretch','Plates expand more','Reverse rotation'],'The aluminum plates expand more and stretch the steel bolt.'],
+ ['During shutdown','Preload drops briefly at a furnace support during cooldown.',['Plate at 40 °C, bolt at 160 °C.','Both parts are steel.','No reverse rotation.'],['Hotter bolt grows more','Indentation','Vibration'],'Different temperatures produce different free expansion even with the same alloy.'],
+ ['Round indentation','An aluminum fixture shows a mark below its nut.',['No paint or gasket.','A permanent 35 µm indentation remains after unloading.','The nut did not turn.'],['Reversible expansion','Nut rotation','Permanent indentation'],'Permanent indentation reduces grip and releases bolt tension.'],
+ ['Frequency trap','In two virtual tests at equal amplitude, 20 Hz reaches the same load earlier than 5 Hz.',['Load matches at equal cycle counts.','Elapsed time is one quarter.','Frequency only converts count to time here.'],['Lower initial preload','More cycles per second','Strength changed'],'The horizontal axis is cycle count. Resonance is outside the model.'],
+ ['The missing reference','Nut and washer marks align, but preload has fallen.',['Video shows the nut and washer moving together.','A fixed reference confirms reverse rotation.','The original mark ended on the washer.'],['No nut rotation','No loss of preload','Washer followed the nut'],'A shared rotation can conceal back-off. The lab uses a fixed washer as a reference.']
+];
+let caseId=0,opened=new Set(),answer=-1,completed=get('solved',{});if(!completed||typeof completed!=='object')completed={};
+function casePanel(){
+ let k=caseId,[h,p,clues,options]=en?casesEN[k]:casesJP[k],correct=casesJP[k][4],why=en?casesEN[k][4]:casesJP[k][5],solved=answer>=0;
+ let content=panelTitle(L('原因究明チャレンジ','Diagnostic challenges'),L('架空の現場で記録を調べ、もっとも説明のつく原因を選びます。','Investigate a fictional incident and select the best explanation.'),tagged(L('解決 ','Solved ')+Object.values(completed).filter(Boolean).length+' / '+casesJP.length,'chip'));
+ content+='<div class="tabstrip">'+casesJP.map((c,i)=>btn('case-'+i,completed[i]?'check':'','CASE '+String(i+1).padStart(2,'0'),i===k?'on':'')).join('')+'</div>';
+ content+='<div class="grid2 quest"><div class="card block col"><h2>'+h+'</h2><p class="task">'+p+'</p><div class="row"><h3>'+L('調査記録','Evidence')+'</h3><small>'+opened.size+' / 3</small></div>';
+ clues.forEach((s,i)=>{content+=opened.has(i)?'<div class="reveal">'+s+'</div>':btn('clue-'+i,'search',en?'Inspect record '+(i+1):s.split('｜')[0]+'を調べる','choice')});
+ content+='</div><div class="card block col"><h2>'+L('原因を推定する','Diagnosis')+'</h2>'+options.map((o,i)=>'<button class="choice '+(answer===i?'on':'')+'" data-a="answer-'+i+'" '+(solved||!opened.size?'disabled':'')+'><b>'+String.fromCharCode(65+i)+'</b>'+o+'</button>').join('');
+ if(!opened.size)content+='<small>'+L('調査記録を一つ開くと回答できます。','Open at least one record first.')+'</small>';
+ if(solved)content+='<div class="decision copy"><h3 class="'+(answer===correct?'tint':'warm')+'">'+(answer===correct?L('正解','Correct'):L('もう一度、根拠を確認','Review the evidence'))+'</h3><p>'+String.fromCharCode(65+correct)+'　'+options[correct]+'</p><p>'+why+'</p></div><div class="btns">'+btn('replaycase','flask',L('関連実験を開く','Open related test'),'outline')+btn('nextcase','',answer===correct?L('次の事例','Next case'):L('再挑戦','Retry'),'mainbtn')+'</div>';
+ $('other').className='col';$('other').innerHTML=content+'</div></div>'
+}
+function panelAction(a,key,id){
+ const i=+id;
+ if(key.startsWith('fl'))flangeAction(key,i);
+ if(a==='offlineHelp'){
+ stop();modal(L('オフライン版の使い方','Offline guide'),'<div class="copy"><h3>'+L('最初の実験','First experiment')+'</h3><p>'+L('試験開始を押すと、上板が動きます。オレンジの線と軸力の推移を観察してから、へたりに切り替えて同じ操作を試しましょう。','Start the test. Compare the orange line and the preload curve, then try the settling test.')+'</p><h3>'+L('観察と比較','Inspect and compare')+'</h3><p>'+L('ドラッグで回転、ピンチで拡大できます。上下の矢印で軸力の模式図、照準マークで視点を元に戻します。グラフをタップして時点を選び、比較に追加して別条件と重ねます。','Drag to rotate, pinch to zoom. Use the vertical arrows to show forces and the target to reset the camera. Tap the plot to seek and add conditions for comparison.')+'</p><h3>'+L('データを持ち運ぶ','Transfer results')+'</h3><p>'+L('このHTMLだけで動作します。記録はブラウザと保存場所によって引き継がれない場合があります。移動前に出力ボタンからJSONを保存してください。参考資料のリンクだけは通信が必要です。','This file runs by itself. Browser records may not follow the file. Export JSON before moving. Reference links require an internet connection.')+'</p><h3>'+L('記事から直接開く','Lesson links')+'</h3><p>'+L('静的ホスティングに設置した場合、URLの末尾に次の文字列を付けると、紹介したい画面から始められます。','If hosted on a static site, append these fragments to the URL to start on a specific screen.')+'</p><div class="code">'+L('軸力の断面図','Force section')+'　#section<br>'+L('へたり','Settlement')+'　#settlement<br>'+L('条件比較','Compare')+'　#compare<br>'+L('原因究明','Cases')+'　#cases<br>'+L('フランジ','Flange')+'　#flange</div></div>',btn('close','check',L('閉じる','Close'),'mainbtn'))}
+ if(a==='math')mathDialog();
+ if(a==='refs'){closeDialog();guidePage=4;navigate('guide')}
+ if(a==='records')recordsDialog();
+ if(a==='store')storeDialog();
+ if(a==='commit')saveRecord();
+ if(key==='delete')modal(L('記録の削除','Delete test'),'<p>'+safe(records[i].name)+L(' を削除しますか？',' — delete this record?')+'</p>',btn('records','',L('戻る','Back'),'outline')+btn('remove-'+i,'trash',L('削除','Delete'),'outline danger'));
+ if(key==='remove'){records.splice(i,1);put('records',records);recordsDialog()}
+ if(key==='rec')loadCase(records[i].c,records[i].q);
+ if(key==='recSet')includeSet(records[i].c);
+ if(key==='recJson')jsonFile(records[i]);
+ if(a==='add'||a==='addnow'){stop();includeSet(C)}
+ if(key==='replace'){sets[i]=replaceCandidate;saveSets();closeDialog();navigate('compare')}
+ if(a==='export')exportDialog();
+ if(a==='csv'){let cmp=page==='compare';download(new Blob([csvText(cmp?compSeries:[series])],{type:'text/csv;charset=utf-8'}),'BOLT-LAB-'+(cmp?'comparison':C.mode)+'.csv');closeDialog()}
+ if(a==='png'){let cmp=page==='compare';report(cmp?compSeries:[series],cmp);closeDialog()}
+ if(a==='json'){jsonFile({name:summary(C),q:pos,c:C,time:Date.now()});closeDialog()}
+ if(a==='import'){$('import').click()}
+ if(key==='guide'){guidePage=i;guide()}
+ if(a==='lockdemo'){navigate('compare');requestPreset('B')}
+ if(key==='lesson'){loadCase({...init,mode:id,...(id==='h'?{plate:'al'}:{})})}
+ if(key==='metric'){chartPercent=id==='P';comparison()}
+ if(a==='last'){compareQ=1;showComparison()}
+ if(key==='preset')requestPreset(id);
+ if(key==='confirmPreset')compareReplace(id);
+ if(key==='drop'){sets.splice(i,1);saveSets();comparison()}
+ if(a==='clearsets')modal(L('比較をクリア','Clear comparison'),'<p>'+L('比較リストだけを空にします。保存した実験記録は残ります。','Saved records will remain.')+'</p>',btn('close','',L('キャンセル','Cancel'),'outline')+btn('cleared','reset',L('クリア','Clear'),'mainbtn'));
+ if(a==='cleared'){sets=[];saveSets();closeDialog();compareQ=1;comparison()}
+ if(key==='openSet')loadCase(compSeries[i].c,compareQ);
+ if(key==='case'||a==='nextcase'){caseId=a==='nextcase'?(answer===casesJP[caseId][4]?(caseId+1)%casesJP.length:caseId):i;opened.clear();answer=-1;casePanel()}
+ if(key==='clue'){opened.add(i);casePanel()}
+ if(key==='answer'){answer=i;if(i===casesJP[caseId][4]){completed[caseId]=true;put('solved',completed)}casePanel()}
+ if(a==='replaycase')loadCase({...init,...casesJP[caseId][6]})
+}
+function requestPreset(id){
+ if(sets.length&&!['pair','A','K','H','B'].some(k=>JSON.stringify(comparePreset(k))===JSON.stringify(sets)))modal(L('比較条件の切り替え','Replace comparison'),'<p>'+L('比較リストを選択した例に入れ替えます。保存した実験記録は残ります。','Replace the comparison list with this example? Saved records remain.')+'</p>',btn('close','',L('キャンセル','Cancel'),'outline')+btn('confirmPreset-'+id,'check',L('入れ替える','Replace'),'mainbtn'));
+ else compareReplace(id)
+}
+
+
+let order=[],passPct=100;
+function flangeState(rows){
+ const loads=Array(8).fill(0);
+ for(const [idx,goal] of rows){
+   const inc=max(0,goal-loads[idx]);
+   loads[idx]+=inc;
+   for(let j=0;j<8;j++){
+    let n=min(abs(j-idx),8-abs(j-idx));if(!n)continue;
+    loads[j]=max(0,loads[j]-inc*[0,.11,.04,.015,.005][n])
+   }
+ }
+ return loads
+}
+function flange(){
+ let loads=flangeState(order),avg=loads.reduce((a,b)=>a+b,0)/8,span=max(...loads)-min(...loads),last=order.at(-1)?.[0];
+ let html='<div class="grid2"><div class="card block col"><h2>'+L('フランジの8本を締めてみる','Tighten eight flange bolts')+'</h2><p class="caption">'+L('番号を押して目標軸力まで締めます。先に締めたボルトの軸力がどう変わるか観察しましょう。','Tap a number to bring one bolt up to the selected target. Watch the bolts already loaded.')+'</p><div class="flange"><div class="core"><small>'+L('平均軸力','Average')+'</small><strong>'+fmt(avg,2)+' kN</strong></div>';
+ for(let i=0;i<8;i++){let a=i*PI/4;html+='<button class="flbolt '+(loads[i]>0?'hot ':'')+(i===last?'last':'')+'" style="top:'+(50-36.6*cos(a))+'%;left:'+(50+36.6*sin(a))+'%" data-a="flBolt-'+i+'" aria-label="'+L('ボルト ','Bolt ')+(i+1)+'"><span>'+(i+1)+'</span></button>'}
+ html+='</div><div class="row flex"><h3>'+L('目標軸力（仮定）','Example target')+'</h3><div class="seg">'+choices('flPct',[25,50,100].map(t=>[t,t/5+' kN']),passPct)+'</div></div></div><div class="card block col"><div class="row"><h2>'+L('ボルト別の軸力','Individual preload')+'</h2>'+tagged(L('最大差 ','Spread ')+fmt(span,2)+' kN','chip')+'</div>';
+ html+='<span class="tiny">'+L('軸力の標準偏差 ','Standard deviation ')+fmt(sqrt(loads.reduce((s,v)=>s+(v-avg)**2,0)/8),2)+' kN</span>';html+=loads.map((x,i)=>'<div class="flangeRow"><b style="color:'+(i===last?'var(--warm)':'inherit')+'">#'+(i+1)+'</b><div class="bar"><i style="width:'+5*x+'%"></i></div><span>'+fmt(x,2)+' kN</span></div>').join('');
+ html+='<div class="row flex break"><h3>'+L('締付けの順番','Loading history')+'</h3><div class="btns">'+btn('flUndo','reset',L('1手戻す','Undo'),'plain','',order.length?'':'disabled')+btn('flReset','',L('初期化','Clear'),'plain')+'</div></div><div class="seq">'+(order.length?(order.length>16?'… ':'')+order.slice(-16).map(([i,v])=>'<i title="'+v+' kN">'+(i+1)+'</i>').join(''):'<span class="tiny">'+L('番号を選ぶか、下の例を試してください。','Pick a bolt or run an example.')+'</span>')+'</div><div class="btns">'+btn('flRound','rotate',L('時計回りで1周','Circular pass'),'outline')+btn('flCross','gear',L('対角順で1周','Cross pass'),'outline')+'</div><p class="tip">'+L('1周ボタンは今の状態から8本を順に締めます。初期化すると、同じ起点から比較できます。','Passes start with the current loads. Reset to compare from the same starting point.')+'</p></div></div>';
+ return html+'<div class="card item"><h3>'+L('後から締めたボルトが、周囲に与える影響','Why earlier bolts change')+'</h3><p>'+L('締付けでフランジが変形すると、すでに締めたボルトの伸びも変わります。ここでは1本の軸力が増えた分の11%、4%、1.5%、0.5%だけ、隣から対面までのボルトの軸力を順に減らすと仮定しました。目標を下げても自動的には緩めません。','Flange deformation changes the extension of bolts already tightened. In this illustration, the surrounding bolts lose 11%, 4%, 1.5% and 0.5% of the added force from nearest to farthest. Reducing the target does not loosen an existing bolt.')+'</p><p class="tip">'+L('この数値は弾性相互作用を説明するための仮定です。実物の締付手順・目標値やシール性能を示すものではありません。','Assumed elastic interaction for teaching only. This does not specify actual assembly procedures, required loads or sealing performance.')+'</p></div>'
+}
+function flangeAction(key,i){
+ let round=[0,1,2,3,4,5,6,7],cross=[0,4,2,6,1,5,3,7];
+ if(key==='flPct')passPct=i;
+ if(key==='flBolt')order.push([i,passPct/5]);
+ if(key==='flUndo')order.pop();
+ if(key==='flReset')order=[];
+ if(key==='flRound'||key==='flCross')order.push(...(key==='flCross'?cross:round).map(idx=>[idx,passPct/5]));
+ guide()
+}
+
+
+function navigate(to,goTop=true){
+ stop();page=to;
+ document.body.dataset.page=to;topbar();for(let id of ['lab','warning','asideInfo'])$(id).hidden=to!=='lab';$('other').hidden=to==='lab';
+ if(page==='lab'){initLab(C,pos,true)}
+ else if(page==='compare')comparison();
+ else if(page==='cases')casePanel();
+ else guide();
+ if(goTop)window.scrollTo({top:0,behavior:'instant'})
+}
+function loadCase(c,q=0){
+ stop();C=clean(c);viewMode='solid';forceArrows=false;resetCam();speed=defaultRate(C);pos=q;closeDialog();navigate('lab')
+}
+function enlarge(){large=!large;$('scene').classList.toggle('big',large);document.body.classList.toggle('enlarged',large);toolbar();refresh()}
+document.addEventListener('click',ev=>{
+ let el=ev.target.closest('button[data-a]');if(!el||el.disabled)return;let a=el.dataset.a,[key,id]=a.split('-');
+ if(key==='tab'||a==='lab')navigate(id||'lab');
+ else if(key==='view'){viewMode=id;forceArrows=false;resetCam();toolbar();refresh()}
+ else if(key==='mode'){if(id!==C.mode){let c={...C,mode:id};if(id==='h'&&c.plate==='steel'&&c.Tb===c.Tp)c.Tb=85;initLab(c)}}
+ else if(a==='reset'){viewMode='solid';forceArrows=false;resetCam();labels=true;initLab({...init,mode:C.mode,Tb:C.mode==='h'?85:125})}
+ else if(a==='lang'){en=!en;put('en',en);navigate(page,false)}
+ else if(a==='advanced')advanced();
+ else if(a==='apply'){closeDialog();initLab(draft)}
+ else if(key==='factor'){let slider=$('db').querySelector('input[type=range][data-field=K]');slider.value=id;slider.dispatchEvent(new Event('input'))}
+ else if(a==='close')closeDialog();
+ else if(a==='zoomout')zoomBy(.82);
+ else if(a==='zoomin')zoomBy(1/.82);
+ else if(a==='home'){resetCam();refresh()}
+ else if(a==='force'){forceArrows=!forceArrows;viewMode='cut';resetCam();toolbar();refresh()}
+ else if(a==='labels'){if(forceArrows){forceArrows=false;labels=true}else labels=!labels;toolbar();refresh()}
+ else if(a==='large')enlarge();
+ else if(a==='play')togglePlay();
+ else if(a==='end')seek(1);
+ else if(a==='rewind')seek(0);
+ else panelAction(a,key,id)
+});
+document.addEventListener('keydown',ev=>{
+ if($('diag').open)return;
+ if(large&&ev.key==='Escape')enlarge();
+ if(ev.code==='Space'&&page==='lab'&&!ev.repeat&&!ev.target.closest('input,button,select,a,summary')){ev.preventDefault();togglePlay()}
+});
+let observer=new ResizeObserver(()=>{if(page==='lab'&&series){refresh();chart($('plot'),[series],pos)}else if(page==='compare'&&$('comparePlot'))showComparison()});
+observer.observe($('view'));observer.observe($('trace'));observer.observe(document.body);
+en=get('en',false)===true;try{records=get('records',[]).map(r=>({...r,c:clean(r.c)}));sets=get('sets',[]).map(clean).slice(0,4)}catch{records=[];sets=[]}
+navigate('lab');
+
+
+// Stable fragment links can be used for lessons on a static hosting service.
+function openLesson(){
+ const fragment=location.hash.slice(1);
+ if($('diag').open)closeDialog();if(large)enlarge();
+ if(fragment==='flange'){guidePage=5;navigate('guide')}
+ else if(fragment==='cases'||fragment==='compare'){navigate(fragment)}
+ else if(['vibration','settlement','heat','torque'].includes(fragment)){loadCase({...init,mode:({vibration:'v',settlement:'s',heat:'h',torque:'t'})[fragment],Tb:fragment==='heat'?85:125})}
+ else if(fragment==='section'){viewMode='cut';forceArrows=true;resetCam();navigate('lab')}
+}
+window.addEventListener('hashchange',openLesson);
+openLesson();
+</script></body></html>
